@@ -4,7 +4,8 @@ name: Monitor
 # Verifies live availability, custom 404, Cloudflare security headers, and both
 # the Cloudflare edge cert and GitHub Pages origin cert (checked directly by IP
 # so a stalled renewal behind Cloudflare alerts two weeks before expiry).
-# Note: GitHub Actions only runs scheduled workflows from the default branch (main).
+# Note: GitHub Actions only runs scheduled workflows from the default branch
+# (main) and pauses schedules automatically after 60 days with no repo activity.
 on:
   schedule:
     # Mondays at 08:17 UTC
@@ -52,9 +53,14 @@ jobs:
           check_cert() {
             local label="$1"
             local target="$2"
-            local cert
-            cert=$(echo | openssl s_client -connect "$target" -servername deanbrickland.com 2>/dev/null | openssl x509)
+            local raw cert
             echo "=== $label ($target) ==="
+            if ! raw=$(echo | openssl s_client -connect "$target" -servername deanbrickland.com -verify_hostname deanbrickland.com -verify_return_error 2>&1); then
+              echo "$raw"
+              echo "::error::$label TLS certificate verification failed for deanbrickland.com!"
+              exit 1
+            fi
+            cert=$(printf '%s\n' "$raw" | openssl x509)
             echo "$cert" | openssl x509 -noout -subject -issuer -dates
             if ! echo "$cert" | openssl x509 -noout -checkend "$MIN_SECONDS"; then
               echo "::error::$label TLS certificate expires within 14 days!"
