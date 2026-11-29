@@ -21,9 +21,9 @@ Checks:
   - any application/ld+json block is valid JSON, and Person.memberOf uses an expected type
   - any <meta http-equiv="Content-Security-Policy"> with script-src matches
     the SHA-256 hash of every inline executable <script> on the page
-  - no plaintext "name@domain" email pattern appears in any tracked text file
-    in the repo (published or excluded docs -- see AGENTS.md), and no
-    internal Markdown or Python file is published (see _config.yml exclude)
+  - no plaintext "name@domain" email pattern appears in any text file in the
+    repo (published or excluded docs -- see AGENTS.md), and no internal
+    Markdown or Python file is published (see _config.yml exclude)
   - (network, best-effort, non-fatal) external https:// links resolve.
     Skipped automatically when the sandbox has no outbound access.
 
