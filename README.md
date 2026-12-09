@@ -1,6 +1,6 @@
 # deanbrickland.com
 
-Personal website for Dean Brickland — town planner, Director at the
+Personal website for Dean Brickland — town planner and member of the
 Irish Planning Institute. Single-page static site, no build step.
 
 ## Status
