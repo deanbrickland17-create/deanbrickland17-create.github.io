@@ -234,7 +234,7 @@ main:focus{ outline:none; }
 .body em{ font-style:italic; }
 
 /* Inline citations */
-sup{ line-height:0; font-size:.72em; }
+sup{ line-height:0; font-size:.72em; white-space:nowrap; }
 .cite-sep{
   margin-left:-.3em;
   margin-right:-.04em;
@@ -242,7 +242,9 @@ sup{ line-height:0; font-size:.72em; }
   color:var(--ink-faint);
 }
 .cite{
-  display:inline-block;
+  /* inline, not inline-block: an atomic inline box creates a line-break
+     opportunity before it, which let a citation drop onto its own line */
+  display:inline;
   padding:.22em .32em;
   margin:-.22em -.08em;
   scroll-margin-top:2.5rem;

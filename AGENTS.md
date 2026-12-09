@@ -7,9 +7,9 @@ in this project's history. Don't repeat them.
 
 ## Branch discipline — read this first
 
-**GitHub Pages currently deploys `main`, which intentionally serves a
-holding page. Every push to the Pages source redeploys the live site
-immediately.** There is no staging, preview step, or confirmation.
+**GitHub Pages deploys `main`, which serves the live site at
+deanbrickland.com. Every push to the Pages source redeploys the live
+site immediately.** There is no staging, preview step, or confirmation.
 Check Settings → Pages → Source before changing deployment behavior.
 
 Rules:
@@ -20,7 +20,9 @@ Rules:
   instruction as "publish this change" — they are two separate asks
   and the second one requires explicit confirmation.
 - Treat `draft` as the canonical website development branch. Temporary
-  feature branches should start from it and be removed after integration.
+  feature branches should start from it, open their pull requests into
+  it, and be removed after integration. Publishing means merging `draft`
+  into `main`, and only Dean decides when that happens.
 - The original visual directions are preserved as
   `concept/pine-original` and `concept/softclub-original` tags. Use
   those tags for reference; do not recreate long-lived style branches.
@@ -89,10 +91,10 @@ in place:
 
 ## Design conventions
 
-The current style (on `draft`) is a white/charcoal editorial system,
-defined entirely as CSS custom properties at the top of the `<style>`
-block in `index.html`. It is the same system as the live holding page
-on `main` and as `404.html`:
+The current style is a white/charcoal editorial system, defined
+entirely as CSS custom properties at the top of the `<style>` block in
+`index.html`. `writing/writing.css` and `404.html` repeat the same
+tokens:
 
 ```
 --paper                white ground
@@ -120,11 +122,12 @@ lowercase Helvetica, blue-cast imagery) is archived at the
 - Change tokens, not one-off hex values scattered through rules. Every
   color in the page should trace back to a `:root` custom property.
 - Check contrast for every new text/background pair (small text needs
-  4.5:1). The holding page's original `--ink-faint` (`#7B7E84`) failed
-  at 4.07:1 and was darkened here.
+  4.5:1). The original `--ink-faint` (`#7B7E84`) failed at 4.07:1 and
+  was darkened.
 - The site has no build step and no bundler. Don't introduce one for
-  a styling change — plain CSS in the single `<style>` block is the
-  convention here, on purpose, for a page this size.
+  a styling change — plain CSS (the `<style>` block in `index.html`,
+  `writing/writing.css` for essays) is the convention here, on purpose,
+  for a site this size.
 - Preserve the responsive breakpoints (`840px`, `480px`) and the
   `prefers-reduced-motion` handling already in place. Below 840px the
   header wraps to two rows; the section links stay visible. Don't hide
@@ -170,9 +173,9 @@ Before committing:
    automatically in CI via `.github/workflows/check.yml` on every push
    and PR.
 2. **Visually check both a mobile (~390px) and desktop (~1280px)
-   viewport** after any layout or copy change — this is a single
-   `index.html` with hand-written responsive CSS, not a framework with
-   guardrails. Confirm no horizontal overflow.
+   viewport** after any layout or copy change, on every page you
+   touched — the pages use hand-written responsive CSS, not a framework
+   with guardrails. Confirm no horizontal overflow.
 3. **Validate the JSON-LD** stays valid JSON (the checker does this,
    but worth knowing: it's the `<script type="application/ld+json">`
    block in `<head>`).
