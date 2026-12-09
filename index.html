@@ -5,27 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-Rk/9//mj5mhff8zo1zjWb76sVwyp2udnqeXgOwZGBLg='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-5KJDkjMlhe/WMrX6bgTJP026FbwfJ1rbBKNlsLpeC74='; base-uri 'none'; form-action 'none'">
+
 <title>Dean Brickland — Town Planner</title>
-<meta name="description" content="Personal site of Dean Brickland, town planner. Currently being rebuilt.">
-<meta name="robots" content="noindex">
+<meta name="description" content="Personal site of a town planner working across policy, community and local economic development in Ireland.">
 <link rel="canonical" href="https://deanbrickland.com/">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="Dean Brickland — Writing" href="/feed.xml">
 
-<meta property="og:type" content="website">
+<!-- ============================================================= -->
+<!--  Open Graph / Twitter Card — link preview metadata            -->
+<!-- ============================================================= -->
+<meta property="og:type" content="profile">
 <meta property="og:site_name" content="Dean Brickland">
 <meta property="og:title" content="Dean Brickland — Town Planner">
-<meta property="og:description" content="Personal site of Dean Brickland, town planner. Currently being rebuilt.">
+<meta property="og:description" content="Personal site of a town planner working across policy, community and local economic development in Ireland.">
 <meta property="og:url" content="https://deanbrickland.com/">
 <meta property="og:image" content="https://deanbrickland.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Dean Brickland — Town Planner">
+<meta property="og:image:alt" content="Dean Brickland — Town Planner, Dublin. Local economic development and regeneration.">
+<meta property="profile:first_name" content="Dean">
+<meta property="profile:last_name" content="Brickland">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Dean Brickland — Town Planner">
-<meta name="twitter:description" content="Personal site of Dean Brickland, town planner. Currently being rebuilt.">
+<meta name="twitter:description" content="Personal site of a town planner working across policy, community and local economic development in Ireland.">
 <meta name="twitter:image" content="https://deanbrickland.com/og-image.png">
-<meta name="twitter:image:alt" content="Dean Brickland — Town Planner">
+<meta name="twitter:image:alt" content="Dean Brickland — Town Planner, Dublin. Local economic development and regeneration.">
+
+<!-- ============================================================= -->
+<!--  Structured data — helps search engines and AI systems        -->
+<!--  resolve "Dean Brickland" as a specific, unambiguous entity   -->
+<!-- ============================================================= -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "https://deanbrickland.com/#person",
+    "name": "Dean Brickland",
+    "honorificSuffix": "MIPI",
+    "jobTitle": "Town Planner",
+    "url": "https://deanbrickland.com/",
+    "image": "https://deanbrickland.com/portrait.webp",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Dublin",
+      "addressCountry": "IE"
+    },
+    "memberOf": {
+      "@type": "Organization",
+      "name": "Irish Planning Institute"
+    },
+    "sameAs": [
+      "https://www.linkedin.com/in/dean-brickland/"
+    ],
+    "knowsAbout": [
+      "Town planning",
+      "Development plans",
+      "Planning policy",
+      "Local economic development",
+      "Regeneration"
+    ]
+  }
+}
+</script>
 
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -49,16 +95,19 @@
     src:url("fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
     unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
-
+  /* =============================================================
+     DESIGN TOKENS — white paper, charcoal ink, grey hairlines.
+     Shared with the holding page and 404.html.
+     ============================================================= */
   :root{
     --paper:#FFFFFF;
-    --ink:#202124;
-    --ink-soft:#606369;
-    --ink-faint:#6B6E74;
-    --line:#E1E2E4;
-    --line-strong:#C9CBCF;
-    --surface:#F5F5F3;
-    --focus:#202124;
+    --ink:#202124;         /* text on paper */
+    --ink-soft:#606369;    /* body copy — 6.0:1 on paper */
+    --ink-faint:#6B6E74;   /* small mono labels — 5.1:1 on paper (AA) */
+    --line:#E1E2E4;        /* quiet dividers */
+    --line-strong:#C9CBCF; /* row rules */
+    --surface:#F5F5F3;     /* ground behind images */
+    --radius:3px;
     --max-width:1180px;
     --gutter:clamp(1.25rem,4vw,2.75rem);
   }
@@ -67,10 +116,6 @@
   html{ scroll-behavior:smooth; }
   body{
     min-width:280px;
-    min-height:100vh;
-    min-height:100svh;
-    display:grid;
-    grid-template-rows:auto 1fr auto;
     background:var(--paper);
     color:var(--ink);
     font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -80,7 +125,7 @@
 
   img{ display:block; max-width:100%; }
   a{ color:inherit; }
-  button{ color:inherit; font:inherit; }
+  button{ color:inherit; font:inherit; background:none; border:0; padding:0; cursor:pointer; }
   .sr-only{
     position:absolute;
     width:1px; height:1px;
@@ -88,17 +133,15 @@
     clip:rect(0 0 0 0);
     white-space:nowrap;
   }
-  .arrow{ font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
   a:focus-visible, button:focus-visible{
-    outline:2px solid var(--focus);
+    outline:2px solid var(--ink);
     outline-offset:4px;
     border-radius:2px;
   }
 
   .skip-link{
     position:fixed;
-    top:.75rem;
-    left:.75rem;
+    top:.75rem; left:.75rem;
     z-index:10;
     transform:translateY(-160%);
     background:var(--ink);
@@ -117,76 +160,228 @@
   }
   .mono{
     font-family:"IBM Plex Mono",ui-monospace,monospace;
-    font-size:.78rem;
+    font-size:.76rem;
     letter-spacing:.08em;
     line-height:1.4;
     text-transform:uppercase;
   }
 
-  .site-header{ background:var(--paper); }
+  /* =============================================================
+     HEADER
+     ============================================================= */
+  .site-header{ border-bottom:1px solid var(--line); }
   .header-inner{
     min-height:88px;
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:2rem;
-    border-bottom:1px solid var(--line);
   }
   .brand{
     min-height:44px;
     display:inline-flex;
     align-items:center;
     gap:.75rem;
-    width:max-content;
     font-size:.98rem;
     font-weight:600;
     text-decoration:none;
   }
   .brand-chip{
-    width:34px;
-    height:34px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    width:34px; height:34px;
+    display:flex; align-items:center; justify-content:center;
     padding:4px;
     background:var(--paper);
     border:1px solid var(--line-strong);
     border-radius:6px;
   }
   .brand-chip img{ width:100%; height:100%; object-fit:contain; }
-  .header-role{ color:var(--ink-soft); font-size:.9rem; }
+  .nav{ display:flex; align-items:center; gap:2.25rem; }
+  .nav ul{ display:flex; gap:2rem; list-style:none; }
+  .nav a{
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+    color:var(--ink-soft);
+    font-size:.9rem;
+    text-decoration:none;
+    transition:color .15s ease;
+  }
+  .nav a:hover{ color:var(--ink); }
+  .nav .cta{
+    gap:.45rem;
+    color:var(--ink);
+    font-weight:500;
+    text-decoration:underline;
+    text-decoration-thickness:1px;
+    text-underline-offset:5px;
+  }
 
-  main{ display:flex; }
   main:focus{ outline:none; }
-  .holding{
-    flex:1;
+  .arrow{ font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+
+  /* =============================================================
+     HERO
+     ============================================================= */
+  .hero{
     display:grid;
     grid-template-columns:minmax(0,1.35fr) minmax(18rem,.7fr);
     gap:clamp(3rem,8vw,8rem);
     align-items:end;
-    padding-block:clamp(5rem,12vw,9.5rem) clamp(4.5rem,10vw,8rem);
+    padding-block:clamp(4.5rem,11vw,8.5rem) clamp(4rem,9vw,7rem);
   }
-  .status{ margin-bottom:1.5rem; color:var(--ink-faint); }
-  h1{
-    max-width:11ch;
-    font-size:clamp(3.2rem,6.4vw,5rem);
+  .hero h1{
+    max-width:15ch;
+    font-size:clamp(2.6rem,5.6vw,4.6rem);
     font-weight:500;
-    letter-spacing:-.05em;
-    line-height:1;
+    letter-spacing:-.045em;
+    line-height:1.02;
     text-wrap:balance;
   }
-  .holding-copy{
-    max-width:40ch;
-    justify-self:end;
-    padding-bottom:.25rem;
+  .hero h1 em{
+    font-style:normal;
+    text-decoration:underline;
+    text-decoration-thickness:.05em;
+    text-underline-offset:.14em;
   }
-  .holding-copy > p, .holding-copy noscript p{ color:var(--ink-soft); font-size:clamp(1rem,1.35vw,1.1rem); }
-  .holding-copy noscript p{ margin-top:1rem; }
+  .hero-copy{ max-width:40ch; justify-self:end; padding-bottom:.25rem; }
+  .hero-copy > p{ color:var(--ink-soft); font-size:clamp(1rem,1.35vw,1.1rem); }
 
-  .contact-list{
-    margin-top:2.5rem;
+  .row-list{ margin-top:2.5rem; border-top:1px solid var(--line-strong); }
+  .row-link{
+    min-height:58px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    border-bottom:1px solid var(--line-strong);
+    font-weight:500;
+    text-decoration:none;
+  }
+  .text-link{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    min-height:44px;
+    font-weight:500;
+    text-decoration:underline;
+    text-decoration-thickness:1px;
+    text-underline-offset:5px;
+  }
+
+  /* =============================================================
+     SECTIONS
+     ============================================================= */
+  .section{
+    padding-block:clamp(3.5rem,8vw,6rem);
+    border-top:1px solid var(--line);
+  }
+  .section-label{ display:block; margin-bottom:1.4rem; color:var(--ink-faint); }
+  .section h2{
+    max-width:20ch;
+    font-size:clamp(1.7rem,3.2vw,2.5rem);
+    font-weight:500;
+    letter-spacing:-.035em;
+    line-height:1.1;
+    text-wrap:balance;
+  }
+
+  /* Focus */
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(1.5rem,3vw,2.5rem);
+    margin-top:3rem;
+  }
+  .card-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:1rem;
+    padding-block:.9rem 1rem;
     border-top:1px solid var(--line-strong);
   }
+  .card-top h3{ font-size:1rem; font-weight:600; letter-spacing:-.01em; }
+  .card-tag{ color:var(--ink-faint); white-space:nowrap; }
+  .card-img{ background:var(--surface); border-radius:var(--radius); overflow:hidden; }
+  .card-img img{
+    width:100%; height:300px;
+    object-fit:cover;
+    filter:grayscale(1) contrast(1.04);
+  }
+  .card p{ margin-top:1.1rem; color:var(--ink-soft); font-size:.95rem; }
+
+  /* About */
+  .about-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);
+    gap:clamp(2.5rem,6vw,5rem);
+    align-items:center;
+  }
+  .prose{ margin-top:1.8rem; max-width:58ch; }
+  .prose p{ color:var(--ink-soft); font-size:1.05rem; line-height:1.7; }
+  .prose p + p{ margin-top:1.2rem; }
+  .portrait{
+    margin:0;
+    background:var(--surface);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .portrait img{ width:100%; height:auto; filter:grayscale(1) contrast(1.03); }
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    margin-top:clamp(3rem,6vw,4.5rem);
+    border-top:1px solid var(--line-strong);
+  }
+  .stat{ padding:1.6rem 1.5rem 0 0; }
+  .stat + .stat{ padding-left:1.75rem; border-left:1px solid var(--line); }
+  .stat .big{
+    display:block;
+    font-size:clamp(1.7rem,3vw,2.5rem);
+    font-weight:500;
+    letter-spacing:-.035em;
+    line-height:1.15;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat .cap{ display:block; margin-top:.6rem; color:var(--ink-faint); }
+
+  /* Writing */
+  .writing-list{ margin-top:2.5rem; list-style:none; border-top:1px solid var(--line-strong); }
+  .post{ border-bottom:1px solid var(--line-strong); }
+  .post a{
+    display:grid;
+    grid-template-columns:10rem minmax(0,1fr) auto;
+    gap:.5rem 2rem;
+    align-items:baseline;
+    padding-block:1.6rem 1.75rem;
+    text-decoration:none;
+  }
+  .post-date{ color:var(--ink-faint); }
+  .post-title{
+    display:block;
+    font-size:clamp(1.15rem,2vw,1.4rem);
+    font-weight:500;
+    letter-spacing:-.02em;
+    line-height:1.25;
+    text-decoration:underline;
+    text-decoration-thickness:1px;
+    text-underline-offset:5px;
+    text-decoration-color:var(--ink-faint);
+  }
+  .post a:hover .post-title, .post a:focus-visible .post-title{ text-decoration-color:currentColor; }
+  .post-summary{ display:block; margin-top:.6rem; max-width:60ch; color:var(--ink-soft); font-size:.95rem; }
+  .writing-more{ margin-top:1.5rem; }
+
+  /* Contact */
+  .contact{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:clamp(2.5rem,6vw,6rem);
+    align-items:start;
+  }
+  .contact .intro{ margin-top:1.4rem; max-width:44ch; color:var(--ink-soft); }
+  .contact-list{ border-top:1px solid var(--line-strong); }
   .contact-row{
     min-width:0;
     display:grid;
@@ -197,26 +392,41 @@
     border-bottom:1px solid var(--line-strong);
   }
   .contact-label{ color:var(--ink-faint); }
-  .contact-row > a, .contact-row .contact-value, .contact-row button{
+  .contact-row > a, .contact-row .contact-value{
     min-width:0;
     justify-self:end;
     text-align:right;
     overflow-wrap:anywhere;
   }
-  .contact-row > a, .contact-row .contact-value > a, .contact-row button{
+  .contact-row > a, .contact-row .contact-value a, .contact-row button{
     min-height:44px;
     display:inline-flex;
     align-items:center;
     gap:.45rem;
-    border:0;
-    background:transparent;
-    cursor:pointer;
     font-weight:500;
     text-decoration:underline;
     text-decoration-thickness:1px;
     text-underline-offset:4px;
   }
+  .email-actions{
+    display:inline-flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:flex-end;
+    gap:.25rem 1rem;
+  }
+  .contact-row .copy-btn{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.74rem;
+    font-weight:400;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+  .contact-row .copy-btn:hover, .contact-row .copy-btn:focus-visible{ color:var(--ink); }
+  .contact-muted{ color:var(--ink-faint); font-size:.9rem; }
 
+  /* Footer */
   .foot{
     min-height:76px;
     display:flex;
@@ -235,120 +445,292 @@
   }
   .foot .name{ color:var(--ink); }
 
+  /* =============================================================
+     MOTION
+     ============================================================= */
   @media (prefers-reduced-motion:no-preference){
-    .intro-rise{ animation:intro-rise .6s cubic-bezier(.22,.72,.28,1) both; }
-    .intro-delay{ animation-delay:.12s; }
-    .contact-row a .arrow, .contact-row button .arrow{
-      transition:transform .2s ease;
-    }
+    .rise{ animation:rise .6s cubic-bezier(.22,.72,.28,1) both; }
+    .r2{ animation-delay:.12s; }
+    .row-link .arrow, .contact-row a .arrow, .contact-row button .arrow, .text-link .arrow, .post .arrow{ transition:transform .2s ease; }
+    .post a:hover .arrow, .post a:focus-visible .arrow{ transform:translateX(3px); }
+    .row-link:hover .arrow, .row-link:focus-visible .arrow,
     .contact-row a:hover .arrow, .contact-row a:focus-visible .arrow,
-    .contact-row button:hover .arrow, .contact-row button:focus-visible .arrow{
-      transform:translate(3px,-3px);
-    }
+    .contact-row button:hover .arrow, .contact-row button:focus-visible .arrow,
+    .text-link:hover .arrow, .text-link:focus-visible .arrow{ transform:translate(3px,-3px); }
   }
-  @keyframes intro-rise{
+  @keyframes rise{
     from{ opacity:0; transform:translateY(10px); }
     to{ opacity:1; transform:none; }
   }
 
-  @media (max-width:760px){
-    .holding{
-      grid-template-columns:1fr;
-      gap:4rem;
-      align-content:center;
-      padding-block:4.5rem 5rem;
-    }
-    .holding-copy{ justify-self:start; }
+  /* =============================================================
+     RESPONSIVE
+     ============================================================= */
+  @media (max-width:840px){
+    .header-inner{ min-height:0; flex-wrap:wrap; gap:0; padding-block:.85rem .35rem; }
+    .nav{ width:100%; flex-wrap:wrap; justify-content:space-between; gap:0 1.25rem; }
+    .nav ul{ flex-wrap:wrap; gap:0 1.25rem; }
+    .hero{ grid-template-columns:1fr; gap:3.5rem; align-items:start; }
+    .hero-copy{ justify-self:start; }
+    .cards{ grid-template-columns:1fr; }
+    .card-img img{ height:240px; }
+    .about-grid{ grid-template-columns:1fr; gap:2.5rem; }
+    .about-text{ order:1; }
+    .portrait{ order:0; max-width:340px; }
+    .stats{ grid-template-columns:1fr; }
+    .stat, .stat + .stat{ padding:1.4rem 0; border-left:0; }
+    .stat + .stat{ border-top:1px solid var(--line); }
+    .contact{ grid-template-columns:1fr; }
+    .post a{ grid-template-columns:minmax(0,1fr) auto; }
+    .post-date{ grid-column:1 / -1; }
   }
-
   @media (max-width:480px){
-    .header-inner{ min-height:78px; }
-    .header-role{ display:none; }
-    h1{ font-size:clamp(2.8rem,14vw,3.8rem); }
+    .nav, .nav ul{ column-gap:1rem; }
+    .nav a{ font-size:.86rem; }
+    .hero h1{ font-size:clamp(2.4rem,12vw,3.2rem); }
     .contact-row{ grid-template-columns:1fr; gap:.1rem; padding-block:.75rem; }
-    .contact-row > a, .contact-row .contact-value, .contact-row button{
-      justify-self:start;
-      text-align:left;
-    }
+    .contact-row > a, .contact-row .contact-value{ justify-self:start; text-align:left; }
+    .email-actions{ justify-content:flex-start; }
     .foot{ justify-content:flex-start; }
   }
-
   @media (prefers-reduced-motion:reduce){
     html{ scroll-behavior:auto; }
-    .intro-rise{ animation:none; transform:none; }
-    .contact-row a .arrow, .contact-row button .arrow{ transition:none; }
+    *{ transition:none !important; }
   }
 </style>
+<noscript><style>#email-reveal{ display:none; }</style></noscript>
 </head>
 
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="Dean Brickland homepage">
-        <span class="brand-chip"><img src="logo.png" alt="" width="180" height="230"></span>
-        Dean Brickland
-      </a>
-      <span class="header-role">Town Planner</span>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Dean Brickland, back to top">
+      <span class="brand-chip"><img src="logo.png" alt="" width="180" height="230"></span>
+      Dean Brickland
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <ul>
+        <li><a href="#focus">Focus</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#writing">Writing</a></li>
+      </ul>
+      <a class="cta" href="#contact">Get in touch <span class="arrow" aria-hidden="true">&nearr;</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content" tabindex="-1">
+  <div class="wrap">
+
+    <!-- ============================ HERO ============================ -->
+    <div class="hero">
+      <h1 class="rise">Shaping how places grow, where policy, community and <em>economy</em> meet.</h1>
+
+      <div class="hero-copy rise r2">
+        <p>I’m a town planner working in Irish local government and professional practice, with a focus on local economic development and the regeneration of towns and communities.</p>
+        <div class="row-list">
+          <a class="row-link" href="#contact"><span>Get in touch</span><span class="arrow" aria-hidden="true">&nearr;</span></a>
+          <a class="row-link" href="#focus"><span>See my focus areas</span><span class="arrow" aria-hidden="true">&darr;</span></a>
+        </div>
+      </div>
     </div>
-  </header>
 
-  <main id="main-content" tabindex="-1">
-    <div class="wrap holding">
-      <div class="intro-rise">
-        <p class="status mono">Site / rebuilding</p>
-        <h1>New site coming soon.</h1>
+    <!-- ============================ FOCUS ============================ -->
+    <section id="focus" class="section">
+      <span class="section-label mono">A / Focus</span>
+      <h2>Three things I work on.</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-top">
+            <h3>Development plans</h3>
+            <span class="card-tag mono">Policy</span>
+          </div>
+          <div class="card-img"><img src="card-photo-1.webp" srcset="card-photo-1-480.webp 480w, card-photo-1-800.webp 800w, card-photo-1.webp 1200w" sizes="(max-width: 840px) calc(100vw - 2.5rem), (max-width: 1264px) 29vw, 367px" alt="A station concourse with wayfinding signage and passengers walking through" width="1200" height="750" loading="lazy"></div>
+          <p>Drafting and reviewing statutory spatial policy, from the evidence base through to the objectives that guide how land is used.</p>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <h3>Economy &amp; regeneration</h3>
+            <span class="card-tag mono">Economy</span>
+          </div>
+          <div class="card-img"><img src="card-photo-2.webp" srcset="card-photo-2-480.webp 480w, card-photo-2-800.webp 800w, card-photo-2.webp 1200w" sizes="(max-width: 840px) calc(100vw - 2.5rem), (max-width: 1264px) 29vw, 367px" alt="A station platform with an intercity train and passengers, retail units visible above" width="1200" height="960" loading="lazy"></div>
+          <p>How planning can support local economic development and the regeneration of towns, so growth reaches the communities that need it most.</p>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <h3>Profession &amp; education</h3>
+            <span class="card-tag mono">Practice</span>
+          </div>
+          <div class="card-img"><img src="card-photo-3.webp" srcset="card-photo-3-480.webp 480w, card-photo-3-800.webp 800w, card-photo-3.webp 1200w" sizes="(max-width: 840px) calc(100vw - 2.5rem), (max-width: 1264px) 29vw, 367px" alt="An elevated view inside a multi-level station, with an intercity train passing below" width="1200" height="960" loading="lazy"></div>
+          <p>Supporting standards and continuing education across the planning profession, so practice keeps pace with the questions it faces.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ ABOUT ============================ -->
+    <section id="about" class="section">
+      <div class="about-grid">
+        <div class="about-text">
+          <span class="section-label mono">B / About</span>
+          <h2>Between the plan and the decision.</h2>
+          <div class="prose">
+            <p>My work sits where statutory policy meets the places people actually live in. I spend my days on development plans, the evidence behind them and the long process of turning a strategy into something a community can recognise on the ground.</p>
+            <p>Alongside that, I care about how planning supports local economic development — how regeneration is funded, sequenced and made to last in the towns that need it most. Good planning is patient, transparent and accountable, and I try to bring that same posture to the way places are renewed.</p>
+          </div>
+        </div>
+        <figure class="portrait">
+          <img src="portrait.webp" alt="Dean Brickland" width="840" height="1050" loading="lazy">
+        </figure>
       </div>
 
-      <div class="holding-copy intro-rise intro-delay">
-        <p>I'm a town planner in Dublin, currently rebuilding this site. In the meantime, the quickest way to reach me is by email or LinkedIn.</p>
-        <noscript><p>The email address appears when JavaScript is on. Without it, LinkedIn is the best way to reach me.</p></noscript>
+      <div class="stats">
+        <div class="stat">
+          <span class="big">MIPI</span>
+          <span class="cap mono">Irish Planning Institute</span>
+        </div>
+        <div class="stat">
+          <span class="big">Dublin, IE</span>
+          <span class="cap mono">Base of practice</span>
+        </div>
+        <div class="stat">
+          <span class="big">5+</span>
+          <span class="cap mono">Years of experience</span>
+        </div>
+      </div>
+    </section>
 
+    <!-- ============================ WRITING ============================ -->
+    <!-- One <li class="post"> per essay, newest first. Pages live in writing/. -->
+    <section id="writing" class="section">
+      <span class="section-label mono">C / Writing</span>
+      <h2>Notes &amp; writing.</h2>
+      <ul class="writing-list">
+        <li class="post">
+          <a href="writing/planning-professional-bodies.html">
+            <span class="post-date mono"><time datetime="2026-12-08">8 Dec 2026</time></span>
+            <span>
+              <span class="post-title">Who decides who is a planner? Professional bodies in Ireland, Europe and Asia</span>
+              <span class="post-summary">How the Irish Planning Institute’s voluntary model compares with protected titles and licensing elsewhere.</span>
+            </span>
+            <span class="arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </li>
+        <li class="post">
+          <a href="writing/open-weight-ai-planning.html">
+            <span class="post-date mono"><time datetime="2026-10-09">9 Oct 2026</time></span>
+            <span>
+              <span class="post-title">Whose machine is it running on? Open-weight AI and the Irish planning office</span>
+              <span class="post-summary">Microsoft Copilot, open-weight models, GDPR and who controls the data in a council planning department.</span>
+            </span>
+            <span class="arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </li>
+      </ul>
+      <div class="writing-more">
+        <a class="text-link" href="https://www.linkedin.com/in/dean-brickland/" target="_blank" rel="noopener"><span>More on LinkedIn</span><span class="arrow" aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+    </section>
+
+    <!-- ============================ CONTACT ============================ -->
+    <section id="contact" class="section">
+      <div class="contact">
+        <div>
+          <span class="section-label mono">D / Contact</span>
+          <h2>Get in touch.</h2>
+          <p class="intro">Open to conversations about planning practice, spatial policy and local economic development in the public sector. The quickest way to reach me is by email.</p>
+          <noscript><p class="intro">The email address appears when JavaScript is on. Without it, LinkedIn is the best way to reach me.</p></noscript>
+        </div>
         <div class="contact-list">
           <div class="contact-row">
             <span class="contact-label mono">Email</span>
             <span id="email-slot" class="contact-value" aria-live="polite">
-              <button id="email-reveal" type="button" aria-controls="email-slot">Show address <span class="arrow" aria-hidden="true">&nearr;</span></button>
+              <button id="email-reveal" type="button" aria-controls="email-slot"><span>Show address</span><span class="arrow" aria-hidden="true">&nearr;</span></button>
+              <noscript><span class="contact-muted">JavaScript required</span></noscript>
             </span>
           </div>
           <div class="contact-row">
             <span class="contact-label mono">LinkedIn</span>
-            <a href="https://www.linkedin.com/in/dean-brickland/" target="_blank" rel="noopener"><span>View profile</span><span class="arrow" aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://www.linkedin.com/in/dean-brickland/" target="_blank" rel="noopener"><span>/in/dean-brickland</span><span class="arrow" aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+          <div class="contact-row">
+            <span class="contact-label mono">Location</span>
+            <span class="contact-value">Dublin, Ireland</span>
           </div>
         </div>
       </div>
-    </div>
-  </main>
+    </section>
 
-  <footer>
-    <div class="wrap foot">
-      <span class="name">Dean Brickland</span>
-      <span>Dublin, IE</span>
-      <span>&copy; <span id="yr">2026</span></span>
-    </div>
-  </footer>
+  </div>
+</main>
 
-  <script>
-    document.getElementById('yr').textContent = new Date().getFullYear();
+<!-- ============================ FOOTER ============================ -->
+<footer>
+  <div class="wrap foot">
+    <span class="name">Dean Brickland MIPI</span>
+    <span>Town Planner</span>
+    <span>Dublin, IE</span>
+    <span>&copy; <span id="yr">2026</span></span>
+  </div>
+</footer>
 
-    (function(){
-      var button = document.getElementById('email-reveal');
-      var slot = document.getElementById('email-slot');
+<script>
+  // Fills the current year in the footer. Harmless if it fails.
+  document.getElementById('yr').textContent = new Date().getFullYear();
 
-      button.addEventListener('click', function(){
-        var user = 'dean';
-        var host = ['deanbrickland', 'com'].join('.');
-        var address = user + '@' + host;
-        var link = document.createElement('a');
+  // Assembles the contact email only after the visitor presses the
+  // button, so the address is neither present in static HTML nor inserted
+  // into the DOM during page load. The button then becomes a mailto link.
+  (function(){
+    var button = document.getElementById('email-reveal');
+    var slot = document.getElementById('email-slot');
 
-        link.href = 'mailto:' + address;
-        link.textContent = address;
-        link.setAttribute('aria-label', 'Email ' + address);
-        slot.replaceChildren(link);
-        link.focus();
-      }, { once:true });
-    })();
-  </script>
+    button.addEventListener('click', function(){
+      var user = 'dean';
+      var host = ['deanbrickland', 'com'].join('.');
+      var addr = user + '@' + host;
+
+      var wrap = document.createElement('span');
+      wrap.className = 'email-actions';
+
+      var link = document.createElement('a');
+      var label = document.createElement('span');
+      var arrow = document.createElement('span');
+      link.href = 'mailto:' + addr;
+      label.textContent = addr;
+      arrow.className = 'arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '\u2197';
+      link.append(label, arrow);
+      wrap.append(link);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var copyBtn = document.createElement('button');
+        var timer = null;
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.setAttribute('aria-label', 'Copy email address');
+        copyBtn.addEventListener('click', function(){
+          navigator.clipboard.writeText(addr).then(function(){
+            copyBtn.textContent = 'Copied';
+            copyBtn.setAttribute('aria-label', 'Email address copied');
+            clearTimeout(timer);
+            timer = setTimeout(function(){
+              copyBtn.textContent = 'Copy';
+              copyBtn.setAttribute('aria-label', 'Copy email address');
+            }, 2000);
+          });
+        });
+        wrap.append(copyBtn);
+      }
+
+      slot.replaceChildren(wrap);
+      link.focus();
+    }, { once:true });
+  })();
+</script>
 </body>
 </html>

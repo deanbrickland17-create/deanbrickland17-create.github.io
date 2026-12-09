@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'sha256-50NexT1Y3B1Yry1zJLgi6jcSNX981WSFLrgrpcMNzS4='; base-uri 'none'; form-action 'none'">
+
+<title>Whose machine is it running on? — Dean Brickland</title>
+<meta name="description" content="How Irish council planning departments could use open-weight AI on public infrastructure, compared with Microsoft Copilot, on data control and GDPR.">
+<link rel="canonical" href="https://deanbrickland.com/writing/open-weight-ai-planning.html">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="Dean Brickland — Writing" href="/feed.xml">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Dean Brickland">
+<meta property="og:title" content="Whose machine is it running on? Open-weight AI and the Irish planning office">
+<meta property="og:description" content="Open-weight AI, Microsoft Copilot, GDPR and data control in Irish local authority planning departments.">
+<meta property="og:url" content="https://deanbrickland.com/writing/open-weight-ai-planning.html">
+<meta property="og:image" content="https://deanbrickland.com/writing/open-weight-ai-planning-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dean Brickland, Town Planner. Essay: Whose machine is it running on? Open-weight AI and the Irish planning office.">
+<meta property="article:published_time" content="2026-10-09">
+<meta property="article:modified_time" content="2026-12-06">
+<meta property="article:author" content="https://deanbrickland.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Whose machine is it running on? Open-weight AI and the Irish planning office">
+<meta name="twitter:description" content="Open-weight AI, Microsoft Copilot, GDPR and data control in Irish local authority planning departments.">
+<meta name="twitter:image" content="https://deanbrickland.com/writing/open-weight-ai-planning-og.png">
+<meta name="twitter:image:alt" content="Dean Brickland, Town Planner. Essay: Whose machine is it running on? Open-weight AI and the Irish planning office.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Whose machine is it running on? Open-weight AI and the Irish planning office",
+  "description": "Open-weight AI, Microsoft Copilot, GDPR and data control in Irish local authority planning departments.",
+  "datePublished": "2026-10-09",
+  "dateModified": "2026-12-06",
+  "inLanguage": "en-IE",
+  "url": "https://deanbrickland.com/writing/open-weight-ai-planning.html",
+  "mainEntityOfPage": "https://deanbrickland.com/writing/open-weight-ai-planning.html",
+  "image": "https://deanbrickland.com/writing/open-weight-ai-planning-og.png",
+  "author": {
+    "@type": "Person",
+    "@id": "https://deanbrickland.com/#person",
+    "name": "Dean Brickland",
+    "url": "https://deanbrickland.com/"
+  },
+  "keywords": ["Open-weight AI", "Open source AI", "Microsoft Copilot", "GDPR", "EU AI Act", "Local government", "Planning", "Ireland"]
+}
+</script>
+
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="/writing/writing.css">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="Dean Brickland, homepage">
+      <span class="brand-chip"><img src="/logo.png" alt="" width="180" height="230"></span>
+      Dean Brickland
+    </a>
+    <a class="back" href="/writing/"><span class="arrow" aria-hidden="true">&larr;</span><span>All writing</span></a>
+  </div>
+</header>
+
+<main id="main-content" tabindex="-1">
+  <div class="wrap">
+    <article class="article">
+      <span class="article-label mono">Essay / AI &amp; local government</span>
+      <h1>Whose machine is it running on?</h1>
+      <p class="standfirst">Irish councils are adopting generative AI mostly through Microsoft Copilot. Because planning files hold some of the most personal data in local government, open-weight models on public infrastructure belong in the options appraisal — without pretending openness solves everything.</p>
+      <div class="byline mono">
+        <span class="name">Dean Brickland</span>
+        <span><time datetime="2026-10-09">9 October 2026</time></span>
+        <span>Updated <time datetime="2026-12-06">6 December 2026</time></span>
+        <span>10 min read</span>
+      </div>
+
+      <div class="body">
+        <p>Every planning department in Ireland already has a generative AI policy, whether or not anyone has written it down. If a council does not provide a sanctioned tool, staff under pressure will reach for an unsanctioned one, and observations, enforcement complaints and draft reports will end up pasted into a free chatbot somewhere. The Government’s <em>Guidelines for the Responsible Use of AI in the Public Service</em> recognise the risk: they advise against free or public generative AI tools, and recommend restricting staff access by default until a business case, a usage policy and an awareness programme are in place.<sup><a id="ref-1" class="cite" href="#src-1" aria-label="Source 1">1</a></sup></p>
+        <p>The question, then, is not whether councils adopt AI, but which kind and on whose terms. The default answer is Microsoft Copilot, because councils already run on Microsoft 365. Freedom of Information records showed Dublin City Council held just seven Copilot licences by June 2025<sup><a id="ref-2" class="cite" href="#src-2" aria-label="Source 2">2</a></sup> — a sign of how early adoption still is, and how much room remains to test alternatives properly. Copilot is a reasonable starting point. My argument is that for planning work it should not be the only option tested, and that open-weight models run on infrastructure the public sector controls belong in the same comparison.</p>
+
+        <h2>Three decisions, not one</h2>
+        <p>Public debates about AI products usually compare unlike things. Choosing an AI service is really three separate decisions. The first is the <strong>application</strong> staff use: the interface, sign-in, file access, history and audit trail. The second is the <strong>model</strong> that generates the text, with its own licence, provenance and update cycle. The third is <strong>deployment</strong>: who operates the servers, where prompts and documents are processed and stored, and who patches, monitors and supports the service. Copilot bundles all three. An open-weight model is only the second, and it does not arrive as a finished assistant.</p>
+        <p>That distinction matters because the claims made for each option attach to different layers. Downloadable weights do not, by themselves, deliver sovereignty, GDPR compliance or security; those depend on how and where the model is deployed. Equally, a familiar enterprise assistant does not guarantee that every feature runs in the same region under the same legal terms. The question in the title is the deployment question, and for planning it is the one that cannot be skipped.</p>
+
+        <h2>Why planning is different</h2>
+        <p>Planning departments work with an unusual split of public and deeply personal records. Much of our reference material is public by design: development plans, ministerial guidelines, the National Planning Framework, planning decisions and inspectors’ reports. Useful early tasks — searching policy, checking a proposal against plan objectives or summarising a long circular — need nothing more than public text.</p>
+        <p>The active planning file is a different matter. Applications carry names and addresses, and sometimes health or financial details offered in support of a case. Every observation and every development plan submission comes from an identifiable person; enforcement files contain sensitive complaints about neighbours. Many early public-sector pilots sidestep data protection by banning personal data from the tool. That is a sensible rule for a first trial, but in planning it excludes the work where AI could save the most time.</p>
+        <p>Evidence from the UK shows how large that prize is. PlanAI, built by Greater Cambridge Shared Planning and the University of Liverpool, cut the analysis of one set of local plan consultation responses from around 18.5 hours to about 16 minutes.<sup><a id="ref-3" class="cite" href="#src-3" aria-label="Source 3">3</a></sup> The UK government’s open-source Consult tool has been used on 38 consultations; in one Department for Work and Pensions exercise, human reviewers left its suggested themes unchanged for 73% of responses.<sup><a class="cite" href="#src-3" aria-label="Source 3">3</a></sup> Yet in Irish statutory planning, summarising submissions is only the start — missing a single site-specific objection in a development plan or planning report is a judicial review risk, not a minor typo. Any department that wants help with live files has to decide where personal data will be processed, by whom and under which legal regime.</p>
+
+        <h2>What Copilot offers</h2>
+        <p>Copilot deserves a fair hearing. It sits inside Outlook, Word, Teams and SharePoint, where staff already spend their day. Microsoft acts as a processor under contract, commits not to use business data to train its foundation models, and keeps core customer data within its EU Data Boundary.<sup><a id="ref-4" class="cite" href="#src-4" aria-label="Source 4">4</a></sup> Copilot inherits the council’s existing permissions, security and records controls, and the council runs no AI infrastructure of its own. Three points still need checking.</p>
+        <p><strong>Data location is a set of settings, not a blanket guarantee.</strong> Microsoft’s documentation lists clear exceptions to the EU Data Boundary. Web searches generated by Copilot go to Bing outside the Boundary and outside Microsoft’s enterprise data protection terms.<sup><a class="cite" href="#src-4" aria-label="Source 4">4</a></sup> Anthropic’s models, now available inside Copilot, are excluded from the Boundary as well, though they are off by default for EU customers.<sup><a class="cite" href="#src-4" aria-label="Source 4">4</a></sup> And “flex routing”, which lets processing move outside the EU during peak demand, has been enabled by default for eligible tenants created after 25 March 2026 unless administrators turn it off.<sup><a class="cite" href="#src-4" aria-label="Source 4">4</a></sup> Ireland is not among the countries where Microsoft offers in-country processing, so “local” means somewhere in the EU, not here.<sup><a class="cite" href="#src-4" aria-label="Source 4">4</a></sup></p>
+        <p><strong>Jurisdiction still carries legal risk.</strong> Microsoft is a US company, and transfers of personal data to the United States rely on the EU–US Data Privacy Framework. The EU General Court upheld the Framework in September 2025, but the ruling is under appeal to the Court of Justice — the same court that struck down its two predecessors in 2015 and 2020.<sup><a id="ref-5" class="cite" href="#src-5" aria-label="Source 5">5</a></sup></p>
+        <p><strong>Transparency and internal permissions remain live issues.</strong> A December 2024 Data Protection Impact Assessment commissioned by the Dutch education body SURF and the Dutch central government identified four high privacy risks in Microsoft 365 Copilot.<sup><a id="ref-6" class="cite" href="#src-6" aria-label="Source 6">6</a></sup> After intensive talks with Microsoft, two were resolved and two were downgraded to medium — but following Microsoft’s final response in March 2026, those two medium risks (an opaque, unmodifiable content filter and up to 18 months’ retention of diagnostic data) remain unresolved, and SURF continues to advise caution.<sup><a class="cite" href="#src-6" aria-label="Source 6">6</a></sup> Even reaching that compromise took national-level leverage that no Irish council has alone. Separately, Copilot surfaces everything a user is technically permitted to read: where SharePoint permissions have drifted over a decade, it will quickly retrieve draft enforcement notes or legal advice that nobody realised were broadly accessible.</p>
+
+        <h2>What open-weight models offer</h2>
+        <p>Open-weight models can be downloaded and run on servers the public sector chooses. Most are not “open source” in the Open Source Initiative’s strict sense, which also requires training code and detailed training-data documentation.<sup><a id="ref-7" class="cite" href="#src-7" aria-label="Source 7">7</a></sup> A few come close: Ai2’s Olmo 3 and Apertus 1.5, a Swiss public-interest model from ETH Zurich and EPFL, publish weights, code and data details under Apache 2.0.<sup><a class="cite" href="#src-7" aria-label="Source 7">7</a></sup> For Irish-language work, Qomhrá — an Irish–English model from researchers at Trinity College Dublin, UCC and Queen’s University Belfast — is an early sign of domestic capability.<sup><a class="cite" href="#src-7" aria-label="Source 7">7</a></sup></p>
+        <p>Licences must still be read model by model and version by version. Mistral’s Small and Ministral models, Alibaba’s Qwen3.8-27B, Google’s Gemma 4 and OpenAI’s gpt-oss are released under Apache 2.0.<sup><a id="ref-8" class="cite" href="#src-8" aria-label="Source 8">8</a></sup> By contrast, Mistral’s Medium 3.5 carries a modified MIT licence that withdraws rights above a US$20 million monthly revenue threshold, and Meta’s Llama 4 policy withholds multimodal licence rights from individuals and companies in the EU — terms a council would need legal advice on before downloading.<sup><a class="cite" href="#src-8" aria-label="Source 8">8</a></sup></p>
+        <p>For a planning department, the real prize is control of the deployment layer. When a model runs in an Irish or EU data centre operated by or for the public sector, planning submissions never leave publicly controlled infrastructure. There is no third-country transfer to justify and no supplier routing flag to audit after every product update.</p>
+        <p>Control also helps with governance. The council sets its own logging and retention rules, which matters directly for Freedom of Information requests, and it pins the model version so behaviour cannot quietly change or disappear halfway through a development plan review. Ireland’s National Cyber Security Centre now expects this options appraisal: its June 2026 guidance on securing AI adoption in the public sector explicitly asks whether cloud, on-premises and open-source or open-weight options have been evaluated against the use case.<sup><a id="ref-9" class="cite" href="#src-9" aria-label="Source 9">9</a></sup></p>
+        <p>The trade-offs are just as real. A zero licence fee is not a zero-cost service: GPU compute, engineering, security testing and ongoing support replace Microsoft 365 Copilot’s US$30 per-user monthly list price.<sup><a class="cite" href="#src-4" aria-label="Source 4">4</a></sup> The strongest open models still trail frontier commercial systems on some tasks, and the office integrations Copilot provides out of the box have to be built or procured separately. Training provenance matters too: the European Data Protection Board’s Opinion 28/2024, requested by the Irish Data Protection Commission, makes clear that unlawful personal-data processing during model training can affect the lawfulness of deploying that model later.<sup><a id="ref-10" class="cite" href="#src-10" aria-label="Source 10">10</a></sup></p>
+
+        <div class="table-wrap">
+          <table class="compare">
+            <caption class="mono">Side-by-side / Copilot vs a shared open-weight service</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="mono">Layer</th>
+                <th scope="col" class="mono">Microsoft 365 Copilot</th>
+                <th scope="col" class="mono">Shared open-weight service</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Application</th>
+                <td data-label="Microsoft 365 Copilot">Built into Word, Outlook, Teams and SharePoint; minimal setup.</td>
+                <td data-label="Shared open-weight service">Requires a web interface or workflow integration built or hosted by the sector.</td>
+              </tr>
+              <tr>
+                <th scope="row">Data &amp; jurisdiction</th>
+                <td data-label="Microsoft 365 Copilot">EU Data Boundary with documented exceptions (Bing web search, optional models, flex routing); US parent company.</td>
+                <td data-label="Shared open-weight service">Stays on Irish or EU infrastructure under public-sector control; no third-country transfer.</td>
+              </tr>
+              <tr>
+                <th scope="row">Audit &amp; stability</th>
+                <td data-label="Microsoft 365 Copilot">Vendor-controlled model updates, content filters and diagnostic retention.</td>
+                <td data-label="Shared open-weight service">Pinned model versions; local logging and retention rules aligned to FOI.</td>
+              </tr>
+              <tr>
+                <th scope="row">Cost shape</th>
+                <td data-label="Microsoft 365 Copilot">Predictable per-seat fee (US$30/user/month list), scaling linearly with headcount.</td>
+                <td data-label="Shared open-weight service">Upfront engineering and GPU hosting; shared fixed cost across authorities.</td>
+              </tr>
+              <tr>
+                <th scope="row">Best fit</th>
+                <td data-label="Microsoft 365 Copilot">General office drafting, email and meetings where Microsoft 365 already lives.</td>
+                <td data-label="Shared open-weight service">High-volume planning files, public submissions and enforcement records containing personal data.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>A shared service, not 31 experiments</h2>
+        <p>No council should build this alone. Running models reliably requires GPU capacity, security engineering and evaluation expertise that few of Ireland’s 31 local authorities hold individually — which is the strongest argument for treating open-weight AI as shared public infrastructure. Ireland already has a starting point: the AI Factory Antenna, launched at ICHEC in July 2026 with €10 million in EU and exchequer funding, includes the public sector among its target audiences, though its public-body access model has yet to be published.<sup><a id="ref-11" class="cite" href="#src-11" aria-label="Source 11">11</a></sup> There is no shared generative AI service for Irish local government yet, but the sector already runs national planning infrastructure together through the Local Government Management Agency (LGMA) and the national ePlanning portal, and its <em>Digital and ICT Strategy 2030</em> commits to adopting AI with clear governance and ethical safeguards.<sup><a class="cite" href="#src-11" aria-label="Source 11">11</a></sup></p>
+        <p>Elsewhere in Europe, shared public AI services already run in production. France operates Albert, an interministerial AI service built on its MIT-licensed OpenGateLLM gateway, which other public bodies can self-host.<sup><a id="ref-12" class="cite" href="#src-12" aria-label="Source 12">12</a></sup> The German state of Baden-Württemberg has open-sourced F13, its public-administration assistant.<sup><a class="cite" href="#src-12" aria-label="Source 12">12</a></sup> Denmark offers a useful caution: out of 40 earlier public-sector AI projects, 22 were completed and only 6 reached full operational implementation, with most stumbling over data governance and GDPR.<sup><a class="cite" href="#src-12" aria-label="Source 12">12</a></sup> Shared scale is a funding and governance commitment, not a shortcut around the hard legal work.</p>
+
+        <h2>Rules for either route</h2>
+        <ul>
+          <li><strong>Classify and assess before you choose.</strong> Public policy documents, personal data from planning applications and sensitive enforcement or legal files carry different risks, warrant a formal Data Protection Impact Assessment, and may justify different tools.</li>
+          <li><strong>Test on real planning work.</strong> Build 30 to 50 representative tasks from published plans and reports, time them without AI first, and score every candidate on the same set for accuracy, citations, correction time and whether it admits when the answer is not in the source. Public benchmarks measure nothing a town planner does.</li>
+          <li><strong>Keep the decision and the authorship human.</strong> A planner’s report or Chief Executive’s report is a public, legally challengeable record, and GDPR restricts solely automated decisions with legal effects. AI output is a draft; the officer who signs the report remains its author.</li>
+          <li><strong>Plan for the AI Act now.</strong> Ireland’s Regulation of Artificial Intelligence Act 2026 was signed in July, and the AI Office of Ireland was established at the end of that month.<sup><a id="ref-13" class="cite" href="#src-13" aria-label="Source 13">13</a></sup> The EU’s AI Omnibus shifted the main high-risk obligations to December 2027, but Article 50 transparency duties already apply.<sup><a class="cite" href="#src-13" aria-label="Source 13">13</a></sup> Most administrative planning uses are unlikely to be classified as high-risk; anything close to evaluating or deciding an application should be treated as if it were.</li>
+          <li><strong>Publish what you use.</strong> A public register of the AI tools used in the planning system would do more for public trust than any vendor assurance.</li>
+        </ul>
+
+        <h2>The question to ask</h2>
+        <p>Copilot is a sensible tool for general office work, and most councils will adopt it. Planning departments, however, hold the personal records of everyone who has applied for permission or objected to a neighbour’s extension. For that work, the plainest test of any AI tool is still the most useful one: whose machine is it running on? Open-weight models on shared public infrastructure are the only option where the answer can be “ours”. Earning that answer means building the capability together across local government — and scrutinising the licence, the model and the deployment just as rigorously as Copilot.</p>
+
+        <p class="note">This is a personal view. It does not represent the position of any organisation I work with, including the Irish Planning Institute, and it is not legal advice. Sources were checked in October and December 2026; product settings and licences change often.</p>
+      </div>
+
+      <section class="sources" aria-labelledby="sources-heading">
+        <h2 id="sources-heading" class="mono">Sources</h2>
+        <ol>
+          <li id="src-1">Department of Public Expenditure, Infrastructure, Public Service Reform and Digitalisation, <a href="https://www.gov.ie/en/department-of-public-expenditure-infrastructure-public-service-reform-and-digitalisation/publications/guidelines-for-the-responsible-use-of-ai-in-the-public-service/">Guidelines for the Responsible Use of AI in the Public Service</a> (May 2025, updated October 2025). <a class="backref" href="#ref-1" aria-label="Back to citation 1">&#8617;&#xFE0E;</a></li>
+          <li id="src-2">Dublin Inquirer, <a href="https://www.dublininquirer.com/while-council-staff-are-barred-from-using-free-ai-chatbots-councillors-are-trained-on-them/">While council staff are barred from using free AI chatbots, councillors are trained on them</a>. <a class="backref" href="#ref-2" aria-label="Back to citation 2">&#8617;&#xFE0E;</a></li>
+          <li id="src-3">MHCLG Digital, <a href="https://mhclgdigital.blog.gov.uk/2026/07/30/using-ai-to-support-faster-local-plan-consultation-analysis/">Using AI to support faster local plan consultation analysis</a> (July 2026); UK Incubator for AI, <a href="https://ai.gov.uk/our-work/government">Consult</a> and <a href="https://ai.gov.uk/insights">evaluation insights</a>. <a class="backref" href="#ref-3" aria-label="Back to citation 3">&#8617;&#xFE0E;</a></li>
+          <li id="src-4">Microsoft Learn, <a href="https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy">Data, privacy and security for Microsoft 365 Copilot</a>; <a href="https://learn.microsoft.com/en-us/copilot/plan/manage-public-web-access">web search in Copilot</a>; <a href="https://learn.microsoft.com/en-us/copilot/implement/connect-to-ai-subprocessor">Anthropic models in Microsoft Online Services</a>; <a href="https://learn.microsoft.com/en-us/copilot/manage/copilot-flex-routing">flex routing (EU and EFTA)</a>. Microsoft, <a href="https://www.microsoft.com/en-us/copilot/blog/2025/11/04/microsoft-offers-in-country-data-processing-to-15-countries-to-strengthen-sovereign-controls-for-microsoft-365-copilot/">in-country data processing for Microsoft 365 Copilot</a>; <a href="https://www.microsoft.com/en-us/copilot/pricing/enterprise">Microsoft 365 Copilot pricing</a>. <a class="backref" href="#ref-4" aria-label="Back to citation 4">&#8617;&#xFE0E;</a></li>
+          <li id="src-5">IAPP, <a href="https://iapp.org/news/a/european-general-court-dismisses-latombe-challenge-upholds-eu-us-data-privacy-framework">General Court upholds EU–US Data Privacy Framework</a> (September 2025); WilmerHale, <a href="https://www.wilmerhale.com/en/insights/blogs/wilmerhale-privacy-and-cybersecurity-law/20251201-european-court-of-justice-to-review-challenge-to-eu-us-data-privacy-framework">Court of Justice to review the Framework</a> (December 2025). <a class="backref" href="#ref-5" aria-label="Back to citation 5">&#8617;&#xFE0E;</a></li>
+          <li id="src-6">SURF, <a href="https://vendorcompliance.surf.nl/en/privacy-risks-copilot-orange/">Privacy risks Microsoft 365 Copilot to orange</a> (September 2025) and <a href="https://www.surf.nl/en/news/privacy-risks-microsoft-365-copilot-remain-orange-despite-improvements">Privacy risks Microsoft 365 Copilot remain ‘orange’ despite improvements</a> (2026 DPIA update). <a class="backref" href="#ref-6" aria-label="Back to citation 6">&#8617;&#xFE0E;</a></li>
+          <li id="src-7">Open Source Initiative, <a href="https://opensource.org/ai/open-source-ai-definition">The Open Source AI Definition 1.0</a>; Ai2, <a href="https://allenai.org/blog/olmo3">Olmo 3</a>; ETH Zurich AI Center, <a href="https://ai.ethz.ch/news-and-events/ai-center-news/2026/07/apertus-15-building-the-next-generation-of-open-ai-infrastructure.html">Apertus 1.5</a> (July 2026); <a href="https://huggingface.co/jmcinern/Qomhra">Qomhrá model card</a>. <a class="backref" href="#ref-7" aria-label="Back to citation 7">&#8617;&#xFE0E;</a></li>
+          <li id="src-8">Licences: <a href="https://huggingface.co/Qwen/Qwen3.8-27B">Qwen3.8-27B</a>; <a href="https://gemma.ai/resources/apache-2/">Gemma 4</a>; <a href="https://huggingface.co/openai/gpt-oss-20b">gpt-oss-20b</a>; Mistral, <a href="https://mistral.ai/news/mistral-3/">Mistral 3</a> and <a href="https://huggingface.co/mistralai/Mistral-Medium-3.5-128B/blob/main/LICENSE">Medium 3.5 licence</a>; Meta, <a href="https://github.com/meta-llama/llama-models/blob/main/models/llama4/USE_POLICY.md">Llama 4 Acceptable Use Policy</a>. <a class="backref" href="#ref-8" aria-label="Back to citation 8">&#8617;&#xFE0E;</a></li>
+          <li id="src-9">National Cyber Security Centre, <a href="https://www.ncsc.gov.ie/pdfs/NCSC_Secure_AI_Adoption_2026.pdf">Securing AI Adoption in the Public Sector</a> (June 2026). <a class="backref" href="#ref-9" aria-label="Back to citation 9">&#8617;&#xFE0E;</a></li>
+          <li id="src-10">European Data Protection Board, <a href="https://www.edpb.europa.eu/documents/opinion-of-the-board-art-64/opinion-282024-on-certain-data-protection-aspects-related-to_en">Opinion 28/2024 on certain data protection aspects related to the processing of personal data in the context of AI models</a> (December 2024). <a class="backref" href="#ref-10" aria-label="Back to citation 10">&#8617;&#xFE0E;</a></li>
+          <li id="src-11"><a href="https://aifactory.ie/">AI Factory Antenna Ireland</a>; LGMA, <a href="https://planning.localgov.ie/">National ePlanning Portal</a> and <a href="https://www.lgma.ie/en/news/online-planning-live-in-12-local-authorities.html">online planning rollout announcement</a>; gov.ie, <a href="https://www.gov.ie/en/department-of-public-expenditure-infrastructure-public-service-reform-and-digitalisation/publications/local-government-digital-and-ict-strategy-2030-launched/">Local Government Digital and ICT Strategy 2030</a> (July 2024). <a class="backref" href="#ref-11" aria-label="Back to citation 11">&#8617;&#xFE0E;</a></li>
+          <li id="src-12">DINUM, <a href="https://ia.numerique.gouv.fr/outils-ia/albert-api/">Albert API</a> and <a href="https://github.com/etalab-ia/OpenGateLLM/blob/main/LICENSE">OpenGateLLM licence</a>; openCode, <a href="https://software.opencode.de/en/f-13-ki-assistenz-5250">F13 KI-Assistenz</a>; Danish Agency for Digital Government, <a href="https://en.digst.dk/digital-transformation/signature-projects/">AI signature projects</a>. <a class="backref" href="#ref-12" aria-label="Back to citation 12">&#8617;&#xFE0E;</a></li>
+          <li id="src-13">Houses of the Oireachtas, <a href="https://www.oireachtas.ie/en/bills/bill/2026/69/">Regulation of Artificial Intelligence Act 2026</a>; Irish Statute Book, <a href="https://www.irishstatutebook.ie/eli/2026/si/404/made/en/print">S.I. No. 404/2026, Establishment Day Order</a>; European Commission, <a href="https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force">AI Omnibus enters into force</a> (July 2026). <a class="backref" href="#ref-13" aria-label="Back to citation 13">&#8617;&#xFE0E;</a></li>
+        </ol>
+      </section>
+
+      <nav class="article-nav" aria-label="Article navigation">
+        <span class="next-label mono">Also read</span>
+        <a class="next-link" href="/writing/planning-professional-bodies.html">
+          <span class="next-title">Who decides who is a planner? Professional bodies in Ireland, Europe and Asia</span>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <div class="nav-actions">
+          <a class="back" href="/writing/"><span class="arrow" aria-hidden="true">&larr;</span><span>All writing</span></a>
+          <a class="back contact-link" href="/#contact"><span>Get in touch</span><span class="arrow" aria-hidden="true">&nearr;</span></a>
+        </div>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="name">Dean Brickland MIPI</span>
+    <span>Town Planner</span>
+    <span>Dublin, IE</span>
+    <span>&copy; <span id="yr">2026</span></span>
+  </div>
+</footer>
+
+<script>
+  // Fills the current year in the footer. Harmless if it fails.
+  document.getElementById('yr').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

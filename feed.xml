@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-IE">
+  <title>Dean Brickland — Writing</title>
+  <subtitle>Essays and notes on town planning, public-sector policy and local government in Ireland.</subtitle>
+  <id>https://deanbrickland.com/feed.xml</id>
+  <link href="https://deanbrickland.com/feed.xml" rel="self" type="application/atom+xml"/>
+  <link href="https://deanbrickland.com/writing/" rel="alternate" type="text/html"/>
+  <updated>2026-12-08T00:00:00Z</updated>
+  <author>
+    <name>Dean Brickland</name>
+    <uri>https://deanbrickland.com/</uri>
+  </author>
+
+  <entry>
+    <title>Who decides who is a planner? Professional bodies in Ireland, Europe and Asia</title>
+    <id>https://deanbrickland.com/writing/planning-professional-bodies.html</id>
+    <link href="https://deanbrickland.com/writing/planning-professional-bodies.html" rel="alternate" type="text/html"/>
+    <published>2026-12-08T00:00:00Z</published>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <summary>How the Irish Planning Institute’s voluntary model compares with protected titles and licensing in Europe and Asia.</summary>
+  </entry>
+
+  <entry>
+    <title>Whose machine is it running on? Open-weight AI and the Irish planning office</title>
+    <id>https://deanbrickland.com/writing/open-weight-ai-planning.html</id>
+    <link href="https://deanbrickland.com/writing/open-weight-ai-planning.html" rel="alternate" type="text/html"/>
+    <published>2026-10-09T00:00:00Z</published>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <summary>Microsoft Copilot, open-weight models, GDPR and who controls the data in an Irish council planning department.</summary>
+  </entry>
+</feed>
