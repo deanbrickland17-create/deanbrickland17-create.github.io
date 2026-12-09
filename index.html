@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-O0xoRiMcR2itpw25jUV8NQWJUmdpMK1NoQcZ0m1XlP0='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-mB53ws5FfPimy1wrBbkEa6heK+TxGBPIngCJL9ZaaoA='; base-uri 'none'; form-action 'none'">
 
 <title>Dean Brickland — Town Planner</title>
 <meta name="description" content="Personal site of a town planner working across policy, community, and local economic development in Ireland.">
@@ -395,7 +395,7 @@
     text-align:right;
     overflow-wrap:anywhere;
   }
-  .contact-row > a, .contact-row .contact-value > a, .contact-row button{
+  .contact-row > a, .contact-row .contact-value a, .contact-row button{
     min-height:44px;
     display:inline-flex;
     align-items:center;
@@ -405,6 +405,23 @@
     text-decoration-thickness:1px;
     text-underline-offset:4px;
   }
+  .email-actions{
+    display:inline-flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:flex-end;
+    gap:.25rem 1rem;
+  }
+  .contact-row .copy-btn{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.74rem;
+    font-weight:400;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+  .contact-row .copy-btn:hover, .contact-row .copy-btn:focus-visible{ color:var(--ink); }
+  .contact-muted{ color:var(--ink-faint); font-size:.9rem; }
 
   /* Footer */
   .foot{
@@ -470,6 +487,7 @@
     .hero h1{ font-size:clamp(2.4rem,12vw,3.2rem); }
     .contact-row{ grid-template-columns:1fr; gap:.1rem; padding-block:.75rem; }
     .contact-row > a, .contact-row .contact-value{ justify-self:start; text-align:left; }
+    .email-actions{ justify-content:flex-start; }
     .foot{ justify-content:flex-start; }
   }
   @media (prefers-reduced-motion:reduce){
@@ -477,6 +495,7 @@
     *{ transition:none !important; }
   }
 </style>
+<noscript><style>#email-reveal{ display:none; }</style></noscript>
 </head>
 
 <body>
@@ -626,6 +645,7 @@
             <span class="contact-label mono">Email</span>
             <span id="email-slot" class="contact-value" aria-live="polite">
               <button id="email-reveal" type="button" aria-controls="email-slot"><span>Show address</span><span class="arrow" aria-hidden="true">&nearr;</span></button>
+              <noscript><span class="contact-muted">JavaScript required</span></noscript>
             </span>
           </div>
           <div class="contact-row">
@@ -669,6 +689,9 @@
       var host = ['deanbrickland', 'com'].join('.');
       var addr = user + '@' + host;
 
+      var wrap = document.createElement('span');
+      wrap.className = 'email-actions';
+
       var link = document.createElement('a');
       var label = document.createElement('span');
       var arrow = document.createElement('span');
@@ -678,7 +701,26 @@
       arrow.setAttribute('aria-hidden', 'true');
       arrow.textContent = '\u2197';
       link.append(label, arrow);
-      slot.replaceChildren(link);
+      wrap.append(link);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var copyBtn = document.createElement('button');
+        var timer = null;
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.setAttribute('aria-label', 'Copy email address');
+        copyBtn.addEventListener('click', function(){
+          navigator.clipboard.writeText(addr).then(function(){
+            copyBtn.textContent = 'Copied';
+            clearTimeout(timer);
+            timer = setTimeout(function(){ copyBtn.textContent = 'Copy'; }, 2000);
+          });
+        });
+        wrap.append(copyBtn);
+      }
+
+      slot.replaceChildren(wrap);
       link.focus();
     }, { once:true });
   })();
