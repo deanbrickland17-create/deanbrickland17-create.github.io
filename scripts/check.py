@@ -43,6 +43,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -457,12 +458,23 @@ def check_published(domains, errors):
 
     feed = os.path.join(REPO_ROOT, "feed.xml")
     if os.path.isfile(feed):
-        with open(feed, encoding="utf-8") as f:
-            feed_text = f.read()
-        for url in re.findall(r'<(?:id|link[^>]+href=")(https?://[^"<\s]+)', feed_text):
-            problem = check_site_url(url, feed, domains)
-            if problem:
-                errors.append(f"feed.xml: {url} {problem}")
+        try:
+            tree = ET.parse(feed)
+        except ET.ParseError as e:
+            errors.append(f"feed.xml: invalid XML ({e})")
+        else:
+            for elem in tree.iter():
+                tag = elem.tag.rsplit("}", 1)[-1]
+                if tag in ("id", "uri") and elem.text and elem.text.strip().startswith(("http://", "https://")):
+                    url = elem.text.strip()
+                    problem = check_site_url(url, feed, domains)
+                    if problem:
+                        errors.append(f"feed.xml: {url} {problem}")
+                if tag == "link" and elem.attrib.get("href", "").startswith(("http://", "https://")):
+                    url = elem.attrib["href"]
+                    problem = check_site_url(url, feed, domains)
+                    if problem:
+                        errors.append(f"feed.xml: {url} {problem}")
 
     llms = os.path.join(REPO_ROOT, "llms.txt")
     if os.path.isfile(llms):

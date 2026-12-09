@@ -235,8 +235,7 @@ main:focus{ outline:none; }
 
 /* Inline citations */
 sup{ line-height:0; font-size:.72em; }
-sup + sup::before{
-  content:",";
+.cite-sep{
   margin-left:-.18em;
   margin-right:.08em;
   font-family:"IBM Plex Mono",ui-monospace,monospace;
