@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-mB53ws5FfPimy1wrBbkEa6heK+TxGBPIngCJL9ZaaoA='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-5KJDkjMlhe/WMrX6bgTJP026FbwfJ1rbBKNlsLpeC74='; base-uri 'none'; form-action 'none'">
 
 <title>Dean Brickland — Town Planner</title>
 <meta name="description" content="Personal site of a town planner working across policy, community and local economic development in Ireland.">
@@ -716,8 +716,12 @@
         copyBtn.addEventListener('click', function(){
           navigator.clipboard.writeText(addr).then(function(){
             copyBtn.textContent = 'Copied';
+            copyBtn.setAttribute('aria-label', 'Email address copied');
             clearTimeout(timer);
-            timer = setTimeout(function(){ copyBtn.textContent = 'Copy'; }, 2000);
+            timer = setTimeout(function(){
+              copyBtn.textContent = 'Copy';
+              copyBtn.setAttribute('aria-label', 'Copy email address');
+            }, 2000);
           });
         });
         wrap.append(copyBtn);
