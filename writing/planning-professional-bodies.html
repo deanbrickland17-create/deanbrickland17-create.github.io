@@ -222,6 +222,13 @@
 
   /* Inline citations */
   sup{ line-height:0; font-size:.72em; }
+  sup + sup::before{
+    content:",";
+    margin-left:-.12em;
+    margin-right:.14em;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    color:var(--ink-faint);
+  }
   .cite{
     padding-inline:.14em;
     font-family:"IBM Plex Mono",ui-monospace,monospace;
@@ -423,9 +430,9 @@
         <h2>Asia: registration in law</h2>
         <p>Several Asian jurisdictions have put planner registration into statute. Two former British territories, Hong Kong and Malaysia, went further than Britain itself.</p>
         <p>In <strong>Hong Kong</strong>, “Registered Professional Planner” is a statutory title under the Planners Registration Ordinance, with a Planners Registration Board whose members are drawn partly from the Hong Kong Institute of Planners. The Institute itself was incorporated by its own ordinance in 1991.<sup><a class="cite" href="#src-4" aria-label="Source 4">4</a></sup><sup><a class="cite" href="#src-16" aria-label="Source 16">16</a></sup> <strong>Malaysia</strong>’s Town Planners Act 1995 created a Board of Town Planners and reserved the title “registered Town Planner”. The Act also names the work registered planners are entitled to do, including preparing planning applications and development plans, though it stops short of barring others from that work. An unregistered person cannot sue to recover a fee for planning advice.<sup><a class="cite" href="#src-17" aria-label="Source 17">17</a></sup> The board’s reach may grow: Malaysia is revising the Act to bring landscape architects under the Board of Town Planners.<sup><a class="cite" href="#src-18" aria-label="Source 18">18</a></sup></p>
-        <p>The <strong>Philippines</strong> is the clearest case of full licensing. Under the Environmental Planning Act of 2013, no one may practise environmental planning without passing a national licensure examination and registering with a professional regulatory board. Firms need their own registration, and practising without a licence carries six months to five years in prison or a fine of up to ₱500,000. All registered planners automatically join one accredited professional organisation.<sup><a class="cite" href="#src-19" aria-label="Source 19">19</a></sup> Roughly 6,300 environmental planners were registered by 2021.<sup><a class="cite" href="#src-20" aria-label="Source 20">20</a></sup></p>
+        <p>The <strong>Philippines</strong> is the clearest case of full licensing. Under the Environmental Planning Act of 2013, no one may practise environmental planning without passing a national licensure examination and registering with a professional regulatory board. Firms need their own registration, and practising without a licence carries six months to five years in prison or a fine of up to PHP 500,000. All registered planners automatically join one accredited professional organisation.<sup><a class="cite" href="#src-19" aria-label="Source 19">19</a></sup> Roughly 6,300 environmental planners were registered by 2021.<sup><a class="cite" href="#src-20" aria-label="Source 20">20</a></sup></p>
         <p><strong>China</strong> runs a national qualification at a very different scale. The registered urban and rural planner is examined nationally, and new rules on examination, registration and practice were issued jointly by two ministries in October 2024. The number of registered planners had grown from about 29,000 to more than 47,000.<sup><a class="cite" href="#src-21" aria-label="Source 21">21</a></sup></p>
-        <p>Not every Asian system works this way. The Singapore Institute of Planners, founded in 1971, offers certification through its own Singapore Institute of Certified Planners, and celebrated its second cohort of 36 certified planners in September 2026.<sup><a class="cite" href="#src-22" aria-label="Source 22">22</a></sup> <strong>Japan</strong>’s City Planning Institute, founded in 1951, is closer to a learned society, bringing together more than 5,000 members from universities, government and private firms.<sup><a class="cite" href="#src-23" aria-label="Source 23">23</a></sup> In <strong>India</strong>, a 2021 NITI Aayog report on urban planning capacity noted that the Institute of Town Planners, India is “not a statutory body and its membership is voluntary”, and that the country has no end-to-end system to track how many planners it trains. It recommended creating a statutory national council of town and country planners.<sup><a class="cite" href="#src-24" aria-label="Source 24">24</a></sup></p>
+        <p>Not every Asian system works this way. The <strong>Singapore</strong> Institute of Planners, founded in 1971, offers certification through its own Singapore Institute of Certified Planners, and celebrated its second cohort of 36 certified planners in September 2026.<sup><a class="cite" href="#src-22" aria-label="Source 22">22</a></sup> <strong>Japan</strong>’s City Planning Institute, founded in 1951, is closer to a learned society, bringing together more than 5,000 members from universities, government and private firms.<sup><a class="cite" href="#src-23" aria-label="Source 23">23</a></sup> In <strong>India</strong>, a 2021 NITI Aayog report on urban planning capacity noted that the Institute of Town Planners, India is “not a statutory body and its membership is voluntary”, and that the country has no end-to-end system to track how many planners it trains. It recommended creating a statutory national council of town and country planners.<sup><a class="cite" href="#src-24" aria-label="Source 24">24</a></sup></p>
 
         <div class="table-wrap">
           <table class="compare">
@@ -450,8 +457,8 @@
               </tr>
               <tr>
                 <th scope="row">Licensed practice</th>
-                <td data-label="Examples">Philippines</td>
-                <td data-label="What the law protects">The title and the work itself.</td>
+                <td data-label="Examples">Philippines, China</td>
+                <td data-label="What the law protects">The title and regulated practice.</td>
               </tr>
             </tbody>
           </table>
