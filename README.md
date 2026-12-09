@@ -65,14 +65,15 @@ is no staging step and no build to wait on. See
 |---|---|
 | `index.html` | The entire site |
 | `404.html` | Custom not-found page, auto-served by GitHub Pages |
-| `writing/` | Standalone essay HTML pages (plus any essay-specific 1200×630 `-og.png` share cards), listed in the Writing section |
+| `writing/` | Writing index (`index.html`), shared stylesheet (`writing.css`), standalone essay HTML pages, and essay-specific 1200×630 `-og.png` share cards |
+| `feed.xml` | Atom 1.0 feed for essays in `writing/` |
 | `CNAME` | Custom domain config for GitHub Pages |
 | `_config.yml` | Tells GitHub Pages' Jekyll build not to publish internal files (`README.md`, `AGENTS.md`, `scripts/`) |
 | `robots.txt` | Crawler rules — explicitly allows major AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.) |
-| `sitemap.xml` | Sitemap: homepage plus each essay |
+| `sitemap.xml` | Sitemap: homepage, `/writing/`, and each essay |
 | `llms.txt` | Plain-text site summary for LLMs that check this convention |
 | `fonts/` | Self-hosted Archivo and IBM Plex Mono (Latin-subset WOFF2) with their SIL OFL licence texts. The site makes no third-party requests |
-| `favicon.png` | Browser tab icon |
+| `favicon.png`, `apple-touch-icon.png` | Browser tab icon (64×64) and iOS/Safari touch icon (180×180) |
 | `logo.png` | "DB" monogram mark, used in the nav and 404 page |
 | `portrait.webp` | Headshot, used in the About section |
 | `og-image.png` | 1200×630 social share card (Open Graph / Twitter Card image), in the white/charcoal style |

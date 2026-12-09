@@ -43,11 +43,13 @@ Rules:
   of content needs a real fact you don't have, leave it as a visible
   placeholder or ask, rather than writing something plausible-sounding.
 - **Writing lives in `writing/`, one standalone HTML page per essay**,
-  listed newest-first in the Writing section of `index.html` and in
-  `sitemap.xml` and `llms.txt`. Only publish pieces Dean has approved.
+  listed newest-first in the Writing section of `index.html`, in
+  `writing/index.html`, in `feed.xml`, in `sitemap.xml`, and in
+  `llms.txt`. Only publish pieces Dean has approved.
   Don't invent article titles, dates or content, and never add an entry
-  that points at `#`. Article pages carry their own `<style>` block
-  (like `404.html`) and use root-absolute asset paths (`/fonts/...`).
+  that points at `#`. Pages in `writing/` share `/writing/writing.css`
+  (so their CSP uses `style-src 'self'` with no `'unsafe-inline'`) and
+  use root-absolute asset paths (`/fonts/...`).
   Factual claims in an essay link to a source in its Sources list;
   those links open in the same tab, like any reference list.
 - Settled word choices — don't silently revert these:

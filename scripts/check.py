@@ -4,14 +4,15 @@ Static checks for this repo's HTML pages. No dependencies beyond the
 standard library, so it runs the same locally and in CI.
 
 Checks:
-  - every local href/src/srcset, CSS url() inside <style>/style="", and
-    og:image/twitter:image/og:url (relative path, or an absolute
-    https://<CNAME domain>/... URL) points at a file that exists in the repo
+  - every local href/src/srcset, CSS url() inside <style>/style="" and
+    published .css files, and og:image/twitter:image/og:url (relative path,
+    or an absolute https://<CNAME domain>/... URL) points at a file that
+    exists in the repo
   - every #fragment link resolves to an id= in its target page
   - 404.html uses only root-absolute local URLs (GitHub Pages serves it for
     missing paths at any depth, where relative URLs break)
-  - every on-site URL in sitemap.xml and llms.txt resolves, and every
-    published page except 404.html is listed in sitemap.xml
+  - every on-site URL in sitemap.xml, feed.xml, and llms.txt resolves, and
+    every published page except 404.html is listed in sitemap.xml
   - ids are unique
   - every <img> has an alt attribute (empty alt="" is fine for decorative images)
   - every <img> declares width and height to reserve layout space
@@ -33,11 +34,13 @@ Usage:
     python3 scripts/check.py --no-network
 """
 import base64
+import concurrent.futures
 import hashlib
 import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
@@ -131,7 +134,7 @@ class PageParser(HTMLParser):
         self.main_count = 0
         self.h1_count = 0
         self.heading_skips = []  # (line, from_level, to_level)
-        self._max_heading_seen = 0
+        self._last_heading_level = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -191,9 +194,9 @@ class PageParser(HTMLParser):
 
         if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
             level = int(tag[1])
-            if level > self._max_heading_seen + 1:
-                self.heading_skips.append((line, self._max_heading_seen, level))
-            self._max_heading_seen = max(self._max_heading_seen, level)
+            if level > self._last_heading_level + 1:
+                self.heading_skips.append((line, self._last_heading_level, level))
+            self._last_heading_level = level
 
     def handle_endtag(self, tag):
         if tag == "title":
@@ -242,7 +245,7 @@ def check_jsonld_semantics(value, rel, errors):
         check_jsonld_semantics(child, rel, errors)
 
 
-def check_file(path, domains, network, errors, warnings):
+def check_file(path, domains, external_links, errors):
     rel = os.path.relpath(path, REPO_ROOT)
     with open(path, encoding="utf-8") as f:
         html = f.read()
@@ -303,8 +306,7 @@ def check_file(path, domains, network, errors, warnings):
                 f"depth (e.g. /writing/missing), so use a root-absolute URL like \"/{value}\""
             )
         if is_absolute and urllib.parse.urlsplit(value).hostname not in domains:
-            if network:
-                check_external(value, rel, line, tag, attr, warnings)
+            external_links.append((value, rel, line, tag, attr))
             continue
         problem = check_site_url(value, path, domains)
         if problem:
@@ -439,6 +441,29 @@ def check_published(domains, errors):
             if rel.endswith(".html") and rel != "404.html" and rel not in listed:
                 errors.append(f"sitemap.xml: published page {rel} is not listed")
 
+    for rel in published:
+        if rel.endswith(".css"):
+            css_path = os.path.join(REPO_ROOT, rel)
+            with open(css_path, encoding="utf-8") as f:
+                css_text = f.read()
+            for m in CSS_URL_RE.finditer(css_text):
+                url = m.group(1).strip()
+                if url.startswith(("data:", "http://", "https://")):
+                    continue
+                line = css_text.count("\n", 0, m.start()) + 1
+                problem = check_site_url(url, css_path, domains)
+                if problem:
+                    errors.append(f"{rel}:{line}: css url(\"{url}\") {problem}")
+
+    feed = os.path.join(REPO_ROOT, "feed.xml")
+    if os.path.isfile(feed):
+        with open(feed, encoding="utf-8") as f:
+            feed_text = f.read()
+        for url in re.findall(r'<(?:id|link[^>]+href=")(https?://[^"<\s]+)', feed_text):
+            problem = check_site_url(url, feed, domains)
+            if problem:
+                errors.append(f"feed.xml: {url} {problem}")
+
     llms = os.path.join(REPO_ROOT, "llms.txt")
     if os.path.isfile(llms):
         with open(llms, encoding="utf-8") as f:
@@ -448,13 +473,40 @@ def check_published(domains, errors):
                     errors.append(f"llms.txt: {url} {problem}")
 
 
-def check_external(url, rel, line, tag, attr, warnings):
+def probe_external_url(url):
+    """Probe an external URL with HEAD first, falling back to GET if needed."""
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; site-link-check/1.2)"}
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; site-link-check/1.1)"})
-        urllib.request.urlopen(req, timeout=8).close()
+        req = urllib.request.Request(url, headers=headers, method="HEAD")
+        with urllib.request.urlopen(req, timeout=8):
+            return None
+    except urllib.error.HTTPError:
+        # Many servers reject HEAD (405/403/501) while serving GET fine.
+        pass
     except Exception as e:
-        detail = getattr(e, "code", None) or e.__class__.__name__
-        warnings.append(f"{rel}:{line}: {tag} {attr}=\"{url}\" unreachable ({detail}) -- not fatal")
+        return getattr(e, "code", None) or e.__class__.__name__
+
+    try:
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=8):
+            return None
+    except Exception as e:
+        return getattr(e, "code", None) or e.__class__.__name__
+
+
+def check_externals(external_links, warnings):
+    unique_urls = list(dict.fromkeys(url for url, *_ in external_links))
+    if not unique_urls:
+        return
+    results = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        future_map = {pool.submit(probe_external_url, url): url for url in unique_urls}
+        for future in concurrent.futures.as_completed(future_map):
+            results[future_map[future]] = future.result()
+    for url, rel, line, tag, attr in external_links:
+        detail = results.get(url)
+        if detail:
+            warnings.append(f"{rel}:{line}: {tag} {attr}=\"{url}\" unreachable ({detail}) -- not fatal")
 
 
 def main():
@@ -470,14 +522,16 @@ def main():
         ]
 
     domains = read_cname_domains()
-    errors, warnings = [], []
+    errors, warnings, external_links = [], [], []
 
     for path in targets:
         if not os.path.isfile(path):
             errors.append(f"{path}: not found")
             continue
-        check_file(path, domains, network, errors, warnings)
+        check_file(path, domains, external_links, errors)
     check_published(domains, errors)
+    if network:
+        check_externals(external_links, warnings)
 
     for w in warnings:
         print(f"WARN  {w}")
