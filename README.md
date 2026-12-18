@@ -12,6 +12,12 @@ The site serves `deanbrickland.com` from `main` (configured for
 made on `draft` and reach the live site only when `draft` is merged into
 `main`, which needs Dean's explicit approval.
 
+> **Currently showing the holding page (since 18 Dec 2026).** `main` was
+> switched back to the "New site coming soon" page; the full site and
+> writing stay on `draft`. Because `draft` is already merged into `main`,
+> merging it again won't republish anything: to go live, revert the
+> "Restore holding page" commit on `main` (with Dean's go-ahead).
+
 ## Branches
 
 | Ref | Purpose |
