@@ -7,18 +7,18 @@ in this project's history. Don't repeat them.
 
 ## Branch discipline — read this first
 
-**GitHub Pages currently deploys `main`, which intentionally serves a
-holding page. Every push to the Pages source redeploys the live site
-immediately.** There is no staging, preview step, or confirmation.
-Check Settings → Pages → Source before changing deployment behavior.
+**Cloudflare Workers Static Assets deploys `main`, which intentionally
+serves a holding page. Every push to `main` redeploys the live site
+automatically.** Check the Cloudflare Workers Builds trigger before
+changing deployment behavior.
 
 Rules:
 
-- **Never push to `main`** (or whichever branch Settings → Pages
-  currently names as the Source) unless the human has explicitly said
-  the site should go live now. "Make this change" is not the same
-  instruction as "publish this change" — they are two separate asks
-  and the second one requires explicit confirmation.
+- **Never push to `main`** (or whichever branch Cloudflare Workers
+  Builds currently deploys to production) unless the human has
+  explicitly said the site should go live now. "Make this change" is
+  not the same instruction as "publish this change" — they are two
+  separate asks and the second one requires explicit confirmation.
 - Treat `draft` as the canonical website development branch. Temporary
   feature branches should start from it and be removed after integration.
 - The original visual directions are preserved as
@@ -72,15 +72,15 @@ in place:
 - The literal address does **not** appear anywhere in the repo:
   not in HTML, JSON-LD, `llms.txt`, or these docs. Write "the contact
   address" instead. `llms.txt` points at `/#contact`.
-- **GitHub Pages publishes every file `_config.yml` doesn't exclude.**
-  Before that file existed, `README.md`, `AGENTS.md` (also rendered as
-  `/AGENTS.html`) and `scripts/` were served on deanbrickland.com, with
-  the address in plaintext. Any new internal doc or script must be added
-  to the `exclude` list.
+- **Cloudflare Workers Static Assets publishes every file in the root
+  directory that `.assetsignore` does not exclude.** Any new internal
+  doc, config, or script must be added to `.assetsignore` (and
+  `_config.yml` while it remains).
 - `scripts/check.py` enforces this automatically: it fails if a
-  plaintext `name@domain` pattern appears in any file that would be
-  published. If you need to change the contact flow, keep this check
-  passing, don't weaken or remove it to make a change land.
+  plaintext `name@domain` pattern appears in any file in the repo or if
+  an internal file would be published. If you need to change the contact
+  flow, keep this check passing, don't weaken or remove it to make a
+  change land.
 - Cloudflare Email Routing catch-all is intentionally **Drop**, not
   forwarding — this is infrastructure config, not something in this
   repo, but don't reference or imply a catch-all setup in any content.

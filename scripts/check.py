@@ -49,10 +49,11 @@ PERSON_MEMBER_OF_TYPES = {"MemberProgramTier", "Organization", "ProgramMembershi
 META_URL_KEYS = {"og:image", "og:url", "twitter:image"}
 CSS_URL_RE = re.compile(r"""url\(\s*["']?([^"')]+)""")
 TEXT_EXTENSIONS = {
-    ".html", ".htm", ".md", ".markdown", ".txt", ".xml", ".json", ".css",
-    ".js", ".py", ".yml", ".yaml", ".csv", ".svg",
+    ".html", ".htm", ".md", ".markdown", ".txt", ".xml", ".json", ".jsonc",
+    ".css", ".js", ".py", ".yml", ".yaml", ".csv", ".svg",
 }
-INTERNAL_EXTENSIONS = {".md", ".markdown", ".py"}
+TEXT_FILENAMES = {"_headers", "_redirects", ".assetsignore", "CNAME"}
+INTERNAL_EXTENSIONS = {".md", ".markdown", ".py", ".jsonc"}
 
 
 def read_jekyll_excludes():
@@ -76,9 +77,24 @@ def read_jekyll_excludes():
     return excludes
 
 
+def read_assetsignore_excludes():
+    """Entries excluded from Cloudflare Workers Static Assets via .assetsignore."""
+    excludes = []
+    path = os.path.join(REPO_ROOT, ".assetsignore")
+    if not os.path.isfile(path):
+        return excludes
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            line = raw.split("#", 1)[0].strip()
+            if not line or line.startswith("!"):
+                continue
+            excludes.append(line.lstrip("/").rstrip("/"))
+    return excludes
+
+
 def published_files():
-    """Repo-relative paths GitHub Pages' Jekyll build would publish."""
-    excludes = read_jekyll_excludes()
+    """Repo-relative paths that static hosting (Cloudflare Workers Static Assets) would publish."""
+    excludes = read_assetsignore_excludes() if os.path.isfile(os.path.join(REPO_ROOT, ".assetsignore")) else read_jekyll_excludes()
 
     def excluded(rel):
         return any(rel == e or rel.startswith(e + "/") for e in excludes)
@@ -87,7 +103,6 @@ def published_files():
     for dirpath, dirnames, filenames in os.walk(REPO_ROOT):
         rel_dir = os.path.relpath(dirpath, REPO_ROOT)
         rel_dir = "" if rel_dir == "." else rel_dir + "/"
-        # Jekyll skips names starting with "." or "_" unless told otherwise.
         dirnames[:] = sorted(
             d for d in dirnames
             if not d.startswith((".", "_")) and not excluded(rel_dir + d)
@@ -110,6 +125,17 @@ def read_cname_domains():
                 line = line.strip()
                 if line:
                     domains.add(line)
+    wrangler_path = os.path.join(REPO_ROOT, "wrangler.jsonc")
+    if os.path.isfile(wrangler_path):
+        with open(wrangler_path, encoding="utf-8") as f:
+            raw = re.sub(r"(?m)^\s*//.*$", "", f.read())
+        try:
+            cfg = json.loads(raw)
+        except json.JSONDecodeError:
+            cfg = {}
+        for route in cfg.get("routes", []):
+            if isinstance(route, dict) and route.get("custom_domain") and route.get("pattern"):
+                domains.add(str(route["pattern"]).strip())
     return domains
 
 
@@ -402,18 +428,20 @@ def repo_text_files():
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_SCAN_DIRS)
         for name in sorted(filenames):
             ext = os.path.splitext(name)[1].lower()
-            if ext in TEXT_EXTENSIONS:
+            if ext in TEXT_EXTENSIONS or name in TEXT_FILENAMES:
                 files.append(rel_dir + name)
     return files
 
 
 def check_published(domains, errors):
-    """Repo-wide checks over what GitHub Pages would actually serve, plus repo-wide email scan."""
+    """Repo-wide checks over what static hosting would actually serve, plus repo-wide email scan."""
     published = published_files()
     for rel in published:
         ext = os.path.splitext(rel)[1].lower()
         if ext in INTERNAL_EXTENSIONS:
-            errors.append(f"{rel}: internal file would be published on the site -- add it to _config.yml exclude")
+            errors.append(
+                f"{rel}: internal file would be published on the site -- add it to .assetsignore (and _config.yml exclude)"
+            )
 
     for rel in repo_text_files():
         with open(os.path.join(REPO_ROOT, rel), encoding="utf-8", errors="replace") as f:

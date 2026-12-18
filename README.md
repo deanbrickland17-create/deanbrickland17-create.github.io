@@ -40,15 +40,16 @@ there's nothing to build.
 
 ## Deployment
 
-Hosted on **GitHub Pages**, deployed from `main` (Settings → Pages →
-Build and deployment → Source). Every merge into `main` redeploys the
-live site immediately — there is no staging step. See
+Hosted on **Cloudflare Workers with Static Assets** (`wrangler.jsonc`,
+deployed from `main` via Cloudflare Workers Builds or `npx wrangler deploy`).
+Every push/merge to `main` redeploys the live site automatically. See
 [AGENTS.md](./AGENTS.md) for the branch discipline this requires.
 
 ## Domain
 
-- Custom domain: `deanbrickland.com`, set via the `CNAME` file at the
-  repo root (required by GitHub Pages — don't remove it).
+- Custom domains: `deanbrickland.com` and `www.deanbrickland.com` (redirected
+  to the apex via a Cloudflare Redirect Rule), configured as Workers Custom
+  Domains in `wrangler.jsonc`.
 - DNS and email are managed in **Cloudflare**:
   - Email Routing forwards the site's contact address (the one the
     "Show address" button assembles) to a personal Gmail address. The
@@ -63,9 +64,10 @@ live site immediately — there is no staging step. See
 | File | Purpose |
 |---|---|
 | `index.html` | Holding page (`noindex`, click-to-reveal contact address) |
-| `404.html` | Custom not-found page (`noindex`, root-absolute assets), auto-served by GitHub Pages |
-| `CNAME` | Custom domain config for GitHub Pages |
-| `_config.yml` | Tells GitHub Pages' Jekyll build not to publish internal files (`README.md`, `AGENTS.md`, `scripts/`) |
+| `404.html` | Custom not-found page (`noindex`, root-absolute assets), served via `not_found_handling: "404-page"` |
+| `wrangler.jsonc` | Cloudflare Workers Static Assets configuration (excluded from upload via `.assetsignore`) |
+| `.assetsignore` | Excludes internal files (`README.md`, `AGENTS.md`, `scripts/`, `wrangler.jsonc`, etc.) from Workers asset uploads |
+| `_headers` | HTTP security headers (`HSTS`, `CSP`, `X-Frame-Options`, etc.) and static asset `Cache-Control` rules |
 | `robots.txt` | Crawler rules — explicitly allows major AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.) |
 | `sitemap.xml` | Single-page sitemap |
 | `llms.txt` | Plain-text site summary for LLMs that check this convention |
