@@ -7,6 +7,12 @@ in this project's history. Don't repeat them.
 
 ## Branch discipline — read this first
 
+> **Currently showing the holding page (since 18 Dec 2026).** `main` was
+> switched back to the "New site coming soon" page; the full site and
+> writing stay on `draft`. Because `draft` is already merged into `main`,
+> merging it again won't republish anything: to go live, revert the
+> "Restore holding page" commit on `main` (with Dean's go-ahead).
+
 **Production deploys from `main` to `deanbrickland.com` (via Cloudflare
 Workers Static Assets once cut over from GitHub Pages). Every push to
 `main` redeploys the live site automatically.** There is no manual
