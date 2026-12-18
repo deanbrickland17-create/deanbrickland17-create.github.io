@@ -7,6 +7,7 @@ exclude:
   - README.md
   - AGENTS.md
   - scripts/
+  - wrangler.jsonc
   - Gemfile
   - Gemfile.lock
   - vendor/

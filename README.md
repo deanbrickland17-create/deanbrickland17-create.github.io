@@ -7,15 +7,16 @@ Atom feed.
 
 ## Status
 
-The site is live at `deanbrickland.com`, served by GitHub Pages from
-`main`. Changes are made on `draft` and reach the live site only when
-`draft` is merged into `main`, which needs Dean's explicit approval.
+The site serves `deanbrickland.com` from `main` (configured for
+**Cloudflare Workers Static Assets** via `wrangler.jsonc`). Changes are
+made on `draft` and reach the live site only when `draft` is merged into
+`main`, which needs Dean's explicit approval.
 
 ## Branches
 
 | Ref | Purpose |
 |---|---|
-| `main` | Production-only GitHub Pages source; every push to it goes live |
+| `main` | Production-only deployment source; every push/merge goes live |
 | `draft` | Canonical development branch; merged into `main` to publish |
 | `concept/pine-original` | Tag preserving the original pine/cream/lime design |
 | `concept/softclub-original` | Tag preserving the original Soft Club design |
@@ -34,25 +35,30 @@ alongside them.
 
 ## Local preview
 
-```
-python3 -m http.server 8000
+```bash
+# Matches production Workers Static Assets routing (extensionless essay URLs, _headers, 404.html)
+npx wrangler dev
 ```
 
-then open `http://localhost:8000/`. Any static file server works —
-there's nothing to build.
+Or `python3 -m http.server 8000` for quick static checks (note that
+plain `http.server` does not emulate Workers extensionless HTML routing
+or `_headers`).
 
 ## Deployment
 
-Hosted on **GitHub Pages**, deployed from a branch (Settings → Pages →
-Build and deployment → Source). **Every push to whichever branch is
-set as the Pages source redeploys the live site immediately** — there
-is no staging step and no build to wait on. See
+Configured for **Cloudflare Workers with Static Assets** (`wrangler.jsonc`,
+deployed from `main` via Cloudflare Workers Builds or `npx wrangler deploy`).
+**Every push/merge to `main` redeploys the live site automatically.** See
 [AGENTS.md](./AGENTS.md) for the branch discipline this requires.
 
 ## Domain
 
-- Custom domain: `deanbrickland.com`, set via the `CNAME` file at the
-  repo root (required by GitHub Pages — don't remove it).
+- Apex custom domain: `deanbrickland.com`, configured as a Workers Custom
+  Domain in `wrangler.jsonc`.
+- `www.deanbrickland.com`: redirected (`301`, preserving path and query
+  string) to `https://deanbrickland.com` at the edge via a Cloudflare
+  Redirect Rule (backed by a proxied DNS record, not attached to the
+  Worker).
 - DNS and email are managed in **Cloudflare**:
   - Email Routing forwards the site's contact address (the one the
     "Show address" button assembles) to a personal Gmail address. The **catch-all rule is intentionally disabled**
@@ -67,11 +73,13 @@ is no staging step and no build to wait on. See
 | File | Purpose |
 |---|---|
 | `index.html` | Homepage: Focus, About, Writing and Contact sections |
-| `404.html` | Custom not-found page, auto-served by GitHub Pages |
-| `writing/` | Writing index (`index.html`), shared stylesheet (`writing.css`), standalone essay HTML pages, and essay-specific 1200×630 `-og.png` share cards |
+| `404.html` | Custom not-found page, served via `not_found_handling: "404-page"` |
+| `writing/` | Writing index (`index.html`), shared stylesheet (`writing.css`), standalone essay HTML pages (served at extensionless `/writing/<slug>` URLs), and essay-specific 1200×630 `-og.png` share cards |
 | `feed.xml` | Atom 1.0 feed for essays in `writing/` |
-| `CNAME` | Custom domain config for GitHub Pages |
-| `_config.yml` | Tells GitHub Pages' Jekyll build not to publish internal files (`README.md`, `AGENTS.md`, `scripts/`) |
+| `wrangler.jsonc` | Cloudflare Workers Static Assets configuration (excluded from asset uploads via `.assetsignore`) |
+| `.assetsignore` | Excludes internal repo, config, and script files from Workers Static Assets uploads |
+| `_headers` | HTTP security headers (`HSTS`, `CSP`, `X-Frame-Options`, etc.) and static asset `Cache-Control` rules |
+| `CNAME`, `_config.yml` | Legacy GitHub Pages config kept excluded from Workers uploads until Pages is retired |
 | `robots.txt` | Crawler rules — explicitly allows major AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.) |
 | `sitemap.xml` | Sitemap: homepage, `/writing/`, and each essay |
 | `llms.txt` | Plain-text site summary for LLMs that check this convention |
@@ -88,21 +96,18 @@ and Open Graph/Twitter Card meta tags for search and social previews
 
 ## Checks
 
-```
+```bash
 python3 scripts/check.py
 ```
 
-Runs on every push/PR via `.github/workflows/check.yml`. It also
-checks what GitHub Pages would publish, so an internal file or a
-plaintext email address can't reach the live site unnoticed. A
-separate weekly read-only workflow (`.github/workflows/monitor.yml`,
-which runs from `main`) checks live availability, security
-headers, and both the Cloudflare edge and GitHub Pages origin TLS
-certificates. GitHub Pages can't set response headers, so the headers
-it expects (including `Strict-Transport-Security` and a CSP with
-`frame-ancestors 'none'`) must be added by Cloudflare; if they aren't,
-the monitor fails. See [AGENTS.md](./AGENTS.md) for what `check.py` checks
-and why.
+Runs on every push/PR via `.github/workflows/check.yml`. It checks what
+Cloudflare Workers Static Assets (and `_config.yml` while present) would
+publish, so an internal/hidden file or a plaintext email address can't
+reach the live site unnoticed. A separate weekly read-only workflow
+(`.github/workflows/monitor.yml`, which runs from `main`) checks live
+availability, `www` → apex `301` redirect, custom `404`, security
+headers, and the Cloudflare edge TLS certificate. See
+[AGENTS.md](./AGENTS.md) for what `check.py` checks and why.
 
 ## More
 

@@ -7,18 +7,19 @@ in this project's history. Don't repeat them.
 
 ## Branch discipline — read this first
 
-**GitHub Pages deploys `main`, which serves the live site at
-deanbrickland.com. Every push to the Pages source redeploys the live
-site immediately.** There is no staging, preview step, or confirmation.
-Check Settings → Pages → Source before changing deployment behavior.
+**Production deploys from `main` to `deanbrickland.com` (via Cloudflare
+Workers Static Assets once cut over from GitHub Pages). Every push to
+`main` redeploys the live site automatically.** There is no manual
+confirmation gate once a commit lands on `main`. Check the Cloudflare
+Workers Builds trigger (and Settings → Pages while transitioning) before
+changing deployment behavior.
 
 Rules:
 
-- **Never push to `main`** (or whichever branch Settings → Pages
-  currently names as the Source) unless the human has explicitly said
-  the site should go live now. "Make this change" is not the same
-  instruction as "publish this change" — they are two separate asks
-  and the second one requires explicit confirmation.
+- **Never push to `main`** unless the human has explicitly said the site
+  should go live now. "Make this change" is not the same instruction as
+  "publish this change" — they are two separate asks and the second one
+  requires explicit confirmation.
 - Treat `draft` as the canonical website development branch. Temporary
   feature branches should start from it, open their pull requests into
   it, and be removed after integration. Publishing means merging `draft`
@@ -35,8 +36,8 @@ Rules:
 - If you're unsure whether the site is currently meant to be live or
   not, ask. Don't infer it from the state of the branch.
 - If you discover the site republished unexpectedly, the cause is
-  almost certainly a push landed on the Pages source branch. Check
-  `git log` on that branch before assuming it's a GitHub-side issue.
+  almost certainly a push landed on `main`. Check `git log` on `main`
+  before assuming it's a platform-side issue.
 
 ## Content rules
 
@@ -51,7 +52,12 @@ Rules:
   Don't invent article titles, dates or content, and never add an entry
   that points at `#`. Pages in `writing/` share `/writing/writing.css`
   (so their CSP uses `style-src 'self'` with no `'unsafe-inline'`) and
-  use root-absolute asset paths (`/fonts/...`).
+  use root-absolute asset paths (`/fonts/...`). Under Workers Static
+  Assets (`html_handling: "auto-trailing-slash"`), individual essay
+  files are served at extensionless URLs (`/writing/<slug>`, with
+  `.html` redirecting via 307), so links, `<link rel="canonical">`,
+  `og:url`, JSON-LD, `sitemap.xml`, `feed.xml`, and `llms.txt` must use
+  extensionless `/writing/<slug>` URLs.
   Factual claims in an essay link to a source in its Sources list;
   those links open in the same tab, like any reference list.
 - Settled word choices — don't silently revert these:
@@ -76,15 +82,16 @@ in place:
 - The literal address does **not** appear anywhere in the repo:
   not in HTML, JSON-LD, `llms.txt`, or these docs. Write "the contact
   address" instead. `llms.txt` points at `/#contact`.
-- **GitHub Pages publishes every file `_config.yml` doesn't exclude.**
-  Before that file existed, `README.md`, `AGENTS.md` (also rendered as
-  `/AGENTS.html`) and `scripts/` were served on deanbrickland.com, with
-  the address in plaintext. Any new internal doc or script must be added
-  to the `exclude` list.
+- **Cloudflare Workers Static Assets uploads every file in the repo root
+  that `.assetsignore` does not exclude** — including `.` and `_`-prefixed
+  files (other than `.assetsignore`, `_headers`, and `_redirects`). Any
+  new internal doc, config, or script must be added to `.assetsignore`
+  (and `_config.yml` while it remains in the repo).
 - `scripts/check.py` enforces this automatically: it fails if a
-  plaintext `name@domain` pattern appears in any file that would be
-  published. If you need to change the contact flow, keep this check
-  passing, don't weaken or remove it to make a change land.
+  plaintext `name@domain` pattern appears in any text file in the repo
+  or if an internal/hidden file would be published. If you need to
+  change the contact flow, keep this check passing, don't weaken or
+  remove it to make a change land.
 - Cloudflare Email Routing catch-all is intentionally **Drop**, not
   forwarding — this is infrastructure config, not something in this
   repo, but don't reference or imply a catch-all setup in any content.
@@ -148,10 +155,11 @@ lowercase Helvetica, blue-cast imagery) is archived at the
 - **`404.html` has its own inline `<style>` block and does not share
   `index.html`'s `:root` tokens** (it's a standalone minimal page, kept
   deliberately small). Every URL in it must be root-absolute (`/logo.png`,
-  `/fonts/...`): GitHub Pages serves it for missing paths at any depth,
-  where relative URLs break. It is `noindex`. If you change the active palette/type on a
-  branch, update `404.html` to match by hand — otherwise a broken link
-  drops visitors onto what looks like a different site.
+  `/fonts/...`): Cloudflare Workers (`not_found_handling: "404-page"`)
+  serves it for missing paths at any depth, where relative URLs break.
+  It is `noindex`. If you change the active palette/type on a branch,
+  update `404.html` to match by hand — otherwise a broken link drops
+  visitors onto what looks like a different site.
 
 ## Testing expectations
 
@@ -159,19 +167,20 @@ Before committing:
 
 1. **Run the checker**: `python3 scripts/check.py` (add `--no-network`
    in a sandboxed environment with no outbound access). It works out
-   which files GitHub Pages would publish (honouring `_config.yml`
-   `exclude`) and checks for broken local links, images (`src` and
-   `srcset`), CSS `url()` assets inside `<style>`/`style=""`, and
-   `og:image` targets, dead `#fragment` anchors (including cross-page
-   ones), relative URLs in `404.html`, duplicate IDs, image dimensions
-   and `alt` attributes, document landmarks/headings, safe new-tab
-   links, metadata, JSON-LD syntax and membership ranges, CSP inline
-   `<script>` SHA-256 hashes (prints the exact hash to update if you
-   edit an inline script), `sitemap.xml`/`llms.txt` targets, pages
-   missing from the sitemap, published Markdown/Python files, and a
-   plaintext email address in any text file in the repo. This also runs
-   automatically in CI via `.github/workflows/check.yml` on every push
-   and PR.
+   which files Cloudflare Workers Static Assets (honouring `.assetsignore`)
+   and Jekyll (`_config.yml`, while present) would publish, and checks
+   for broken local links, images (`src` and `srcset`), CSS `url()`
+   assets inside `<style>`/`style=""` and `.css` files, `og:image`
+   targets, dead `#fragment` anchors (including cross-page ones),
+   relative URLs in `404.html`, `.html` on-site URLs that would 307-redirect
+   under `auto-trailing-slash`, duplicate IDs, image dimensions and `alt`
+   attributes, document landmarks/headings, safe new-tab links, metadata,
+   JSON-LD syntax and membership ranges, CSP inline `<script>` SHA-256
+   hashes (prints the exact hash to update if you edit an inline script),
+   `sitemap.xml`/`feed.xml`/`llms.txt` targets, pages missing from the
+   sitemap, published internal/hidden files, and a plaintext email
+   address in any text file in the repo. This also runs automatically
+   in CI via `.github/workflows/check.yml` on every push and PR.
 2. **Visually check both a mobile (~390px) and desktop (~1280px)
    viewport** after any layout or copy change, on every page you
    touched — the pages use hand-written responsive CSS, not a framework
@@ -187,7 +196,10 @@ Before committing:
 ## Commands
 
 ```bash
-# Local preview
+# Local preview matching production Workers Static Assets routing and _headers
+npx wrangler dev
+
+# Fallback static preview (does not emulate extensionless essay URLs or _headers)
 python3 -m http.server 8000
 
 # Run all checks (local files only, no network)
@@ -198,4 +210,4 @@ python3 scripts/check.py
 ```
 
 There is no install step, no lockfile, and no `package.json` — nothing
-to run before the above commands work.
+to run before `scripts/check.py` works.

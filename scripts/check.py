@@ -6,10 +6,11 @@ standard library, so it runs the same locally and in CI.
 Checks:
   - every local href/src/srcset, CSS url() inside <style>/style="" and
     published .css files, and og:image/twitter:image/og:url (relative path,
-    or an absolute https://<CNAME domain>/... URL) points at a file that
-    exists in the repo
+    or an absolute https://<domain>/... URL) points at a file that
+    exists in the repo (supporting extensionless HTML URLs under Workers
+    auto-trailing-slash and flagging .html on-site URLs that would 307-redirect)
   - every #fragment link resolves to an id= in its target page
-  - 404.html uses only root-absolute local URLs (GitHub Pages serves it for
+  - 404.html uses only root-absolute local URLs (Workers serves it for
     missing paths at any depth, where relative URLs break)
   - every on-site URL in sitemap.xml, feed.xml, and llms.txt resolves, and
     every published page except 404.html is listed in sitemap.xml
@@ -23,8 +24,8 @@ Checks:
   - any <meta http-equiv="Content-Security-Policy"> with script-src matches
     the SHA-256 hash of every inline executable <script> on the page
   - no plaintext "name@domain" email pattern appears in any text file in the
-    repo (published or excluded docs -- see AGENTS.md), and no internal
-    Markdown or Python file is published (see _config.yml exclude)
+    repo (published or excluded docs -- see AGENTS.md), and no internal or
+    hidden file is published (checked against both .assetsignore and _config.yml)
   - (network, best-effort, non-fatal) external https:// links resolve.
     Skipped automatically when the sandbox has no outbound access.
 
@@ -35,6 +36,7 @@ Usage:
 """
 import base64
 import concurrent.futures
+import fnmatch
 import hashlib
 import json
 import os
@@ -52,11 +54,40 @@ EMAIL_RE = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
 PERSON_MEMBER_OF_TYPES = {"MemberProgramTier", "Organization", "ProgramMembership"}
 META_URL_KEYS = {"og:image", "og:url", "twitter:image"}
 CSS_URL_RE = re.compile(r"""url\(\s*["']?([^"')]+)""")
+JSONC_TOKEN_RE = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*[\s\S]*?\*/')
 TEXT_EXTENSIONS = {
-    ".html", ".htm", ".md", ".markdown", ".txt", ".xml", ".json", ".css",
-    ".js", ".py", ".yml", ".yaml", ".csv", ".svg",
+    ".html", ".htm", ".md", ".markdown", ".txt", ".xml", ".json", ".jsonc",
+    ".css", ".js", ".py", ".yml", ".yaml", ".csv", ".svg",
 }
-INTERNAL_EXTENSIONS = {".md", ".markdown", ".py"}
+TEXT_FILENAMES = {"_headers", "_redirects", ".assetsignore", "CNAME"}
+INTERNAL_EXTENSIONS = {".md", ".markdown", ".py", ".jsonc"}
+WORKERS_CONTROL_FILES = {".assetsignore", "_headers", "_redirects"}
+
+
+def strip_jsonc(text):
+    """Strip // and /* */ comments outside JSON strings plus trailing commas."""
+    def replacer(match):
+        token = match.group(0)
+        return token if token.startswith('"') else ""
+
+    no_comments = JSONC_TOKEN_RE.sub(replacer, text)
+    return re.sub(r",(\s*[}\]])", r"\1", no_comments)
+
+
+def read_wrangler_config(errors=None):
+    """Parse wrangler.jsonc if present."""
+    path = os.path.join(REPO_ROOT, "wrangler.jsonc")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        raw = f.read()
+    try:
+        cfg = json.loads(strip_jsonc(raw))
+    except json.JSONDecodeError as e:
+        if errors is not None:
+            errors.append(f"wrangler.jsonc: invalid JSONC ({e})")
+        return {}
+    return cfg if isinstance(cfg, dict) else {}
 
 
 def read_jekyll_excludes():
@@ -80,7 +111,85 @@ def read_jekyll_excludes():
     return excludes
 
 
-def published_files():
+def read_assetsignore_rules():
+    """Parse .assetsignore (gitignore-style patterns with globs, dirs, and ! negations)."""
+    rules = []
+    path = os.path.join(REPO_ROOT, ".assetsignore")
+    if not os.path.isfile(path):
+        return rules
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            line = raw.rstrip("\r\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            negated = line.startswith("!")
+            if negated:
+                line = line[1:]
+            dir_only = line.endswith("/")
+            if dir_only:
+                line = line.rstrip("/")
+            anchored = "/" in line
+            pattern = line.lstrip("/")
+            if pattern:
+                rules.append((negated, dir_only, anchored, pattern))
+    return rules
+
+
+def matches_assetsignore_rule(rel, is_dir, dir_only, anchored, pattern):
+    parts = rel.split("/")
+    if anchored:
+        if dir_only:
+            if is_dir and fnmatch.fnmatchcase(rel, pattern):
+                return True
+            for i in range(1, len(parts)):
+                if fnmatch.fnmatchcase("/".join(parts[:i]), pattern):
+                    return True
+            return False
+        if fnmatch.fnmatchcase(rel, pattern):
+            return True
+        return any(fnmatch.fnmatchcase("/".join(parts[:i]), pattern) for i in range(1, len(parts)))
+
+    # Unanchored pattern matches any path component (or directory component if dir_only).
+    candidates = parts if is_dir else (parts[:-1] if dir_only else parts)
+    return any(fnmatch.fnmatchcase(part, pattern) for part in candidates)
+
+
+def is_assetsignored(rel, is_dir, rules):
+    ignored = False
+    for negated, dir_only, anchored, pattern in rules:
+        if matches_assetsignore_rule(rel, is_dir, dir_only, anchored, pattern):
+            ignored = not negated
+    return ignored
+
+
+def published_workers_files():
+    """Repo-relative paths Cloudflare Workers Static Assets would upload.
+
+    Unlike Jekyll, Workers uploads files and folders starting with "." or "_"
+    unless excluded in .assetsignore (only .assetsignore, _headers, and
+    _redirects are consumed by Workers as config rather than served).
+    """
+    rules = read_assetsignore_rules()
+    published = []
+    for dirpath, dirnames, filenames in os.walk(REPO_ROOT):
+        rel_dir = os.path.relpath(dirpath, REPO_ROOT)
+        rel_dir = "" if rel_dir == "." else rel_dir + "/"
+        kept_dirs = []
+        for d in sorted(dirnames):
+            rel = rel_dir + d
+            if rel == ".git" or is_assetsignored(rel, True, rules):
+                continue
+            kept_dirs.append(d)
+        dirnames[:] = kept_dirs
+        for name in sorted(filenames):
+            rel = rel_dir + name
+            if rel in WORKERS_CONTROL_FILES or is_assetsignored(rel, False, rules):
+                continue
+            published.append(rel)
+    return published
+
+
+def published_jekyll_files():
     """Repo-relative paths GitHub Pages' Jekyll build would publish."""
     excludes = read_jekyll_excludes()
 
@@ -104,7 +213,14 @@ def published_files():
     return published
 
 
-def read_cname_domains():
+def published_files():
+    """Repo-relative paths the active static host would publish."""
+    if os.path.isfile(os.path.join(REPO_ROOT, ".assetsignore")):
+        return published_workers_files()
+    return published_jekyll_files()
+
+
+def read_site_domains(wrangler_cfg):
     """Absolute URLs against these hosts are treated as local files."""
     domains = set()
     cname_path = os.path.join(REPO_ROOT, "CNAME")
@@ -114,6 +230,9 @@ def read_cname_domains():
                 line = line.strip()
                 if line:
                     domains.add(line)
+    for route in wrangler_cfg.get("routes", []):
+        if isinstance(route, dict) and route.get("custom_domain") and route.get("pattern"):
+            domains.add(str(route["pattern"]).strip())
     return domains
 
 
@@ -246,7 +365,7 @@ def check_jsonld_semantics(value, rel, errors):
         check_jsonld_semantics(child, rel, errors)
 
 
-def check_file(path, domains, external_links, errors):
+def check_file(path, domains, external_links, errors, html_handling=None):
     rel = os.path.relpath(path, REPO_ROOT)
     with open(path, encoding="utf-8") as f:
         html = f.read()
@@ -309,7 +428,7 @@ def check_file(path, domains, external_links, errors):
         if is_absolute and urllib.parse.urlsplit(value).hostname not in domains:
             external_links.append((value, rel, line, tag, attr))
             continue
-        problem = check_site_url(value, path, domains)
+        problem = check_site_url(value, path, domains, html_handling=html_handling)
         if problem:
             errors.append(f"{rel}:{line}: {tag} {attr}=\"{value}\" {problem}")
 
@@ -372,12 +491,12 @@ def page_ids(local):
     return _ID_CACHE[local]
 
 
-def check_site_url(value, page_path, domains):
-    """Resolve an on-site URL to a repo file. Returns a problem string or None."""
+def resolve_site_path(value, page_path, domains):
+    """Resolve an on-site URL to (local_path, url_parts), or (None, url_parts) if external."""
     parts = urllib.parse.urlsplit(value)
     if parts.scheme:
         if parts.hostname not in domains:
-            return None
+            return None, parts
         base, target = REPO_ROOT, parts.path.lstrip("/")
     elif parts.path.startswith("/"):
         base, target = REPO_ROOT, parts.path.lstrip("/")
@@ -386,14 +505,29 @@ def check_site_url(value, page_path, domains):
     if not target or target.endswith("/"):
         target = os.path.join(target, "index.html")
     local = os.path.normpath(os.path.join(base, urllib.parse.unquote(target)))
+    if not os.path.isfile(local) and os.path.splitext(local)[1] == "" and os.path.isfile(local + ".html"):
+        local = local + ".html"
+    return local, parts
+
+
+def check_site_url(value, page_path, domains, html_handling=None):
+    """Resolve an on-site URL to a repo file. Returns a problem string or None."""
+    local, parts = resolve_site_path(value, page_path, domains)
+    if local is None:
+        return None
     if not os.path.isfile(local):
         return f"-> file not found ({os.path.relpath(local, REPO_ROOT)})"
+    if html_handling == "auto-trailing-slash" and parts.path.lower().endswith(".html"):
+        return (
+            "-> ends with .html (307-redirects under Workers auto-trailing-slash; "
+            "use the extensionless or directory canonical URL)"
+        )
     if parts.fragment and local.endswith(".html") and parts.fragment not in page_ids(local):
         return f"-> no id=\"{parts.fragment}\" in {os.path.relpath(local, REPO_ROOT)}"
     return None
 
 
-SKIP_SCAN_DIRS = {".git", "_site", ".jekyll-cache", ".sass-cache", "node_modules", "vendor"}
+SKIP_SCAN_DIRS = {".git", ".wrangler", "_site", ".jekyll-cache", ".sass-cache", "node_modules", "vendor"}
 
 
 def repo_text_files():
@@ -405,18 +539,41 @@ def repo_text_files():
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_SCAN_DIRS)
         for name in sorted(filenames):
             ext = os.path.splitext(name)[1].lower()
-            if ext in TEXT_EXTENSIONS:
+            if ext in TEXT_EXTENSIONS or name in TEXT_FILENAMES:
                 files.append(rel_dir + name)
     return files
 
 
-def check_published(domains, errors):
-    """Repo-wide checks over what GitHub Pages would actually serve, plus repo-wide email scan."""
+def check_published(domains, wrangler_cfg, errors):
+    """Repo-wide checks over what static hosting would actually serve, plus repo-wide email scan."""
+    html_handling = (
+        wrangler_cfg.get("assets", {}).get("html_handling")
+        if isinstance(wrangler_cfg.get("assets"), dict)
+        else None
+    )
+    has_assetsignore = os.path.isfile(os.path.join(REPO_ROOT, ".assetsignore"))
+    has_jekyll_cfg = os.path.isfile(os.path.join(REPO_ROOT, "_config.yml"))
+
     published = published_files()
     for rel in published:
         ext = os.path.splitext(rel)[1].lower()
+        parts = rel.split("/")
         if ext in INTERNAL_EXTENSIONS:
-            errors.append(f"{rel}: internal file would be published on the site -- add it to _config.yml exclude")
+            where = ".assetsignore (and _config.yml exclude)" if has_assetsignore else "_config.yml exclude"
+            errors.append(f"{rel}: internal file would be published on the site -- add it to {where}")
+        elif has_assetsignore and any(p.startswith((".", "_")) for p in parts):
+            errors.append(
+                f"{rel}: hidden/underscore file would be uploaded by Cloudflare Workers Static Assets "
+                f"-- add it to .assetsignore"
+            )
+
+    if has_assetsignore and has_jekyll_cfg:
+        for rel in published_jekyll_files():
+            ext = os.path.splitext(rel)[1].lower()
+            if ext in INTERNAL_EXTENSIONS:
+                errors.append(
+                    f"{rel}: internal file would still be published by GitHub Pages -- add it to _config.yml exclude"
+                )
 
     for rel in repo_text_files():
         with open(os.path.join(REPO_ROOT, rel), encoding="utf-8", errors="replace") as f:
@@ -433,11 +590,12 @@ def check_published(domains, errors):
     if os.path.isfile(sitemap):
         with open(sitemap, encoding="utf-8") as f:
             for loc in re.findall(r"<loc>\s*(.*?)\s*</loc>", f.read()):
-                problem = check_site_url(loc, sitemap, domains)
+                problem = check_site_url(loc, sitemap, domains, html_handling=html_handling)
                 if problem:
                     errors.append(f"sitemap.xml: {loc} {problem}")
-                path = urllib.parse.urlsplit(loc).path.lstrip("/")
-                listed.add(path if path and not path.endswith("/") else path + "index.html")
+                local, _ = resolve_site_path(loc, sitemap, domains)
+                if local is not None and os.path.isfile(local):
+                    listed.add(os.path.relpath(local, REPO_ROOT))
         for rel in published:
             if rel.endswith(".html") and rel != "404.html" and rel not in listed:
                 errors.append(f"sitemap.xml: published page {rel} is not listed")
@@ -452,7 +610,7 @@ def check_published(domains, errors):
                 if url.startswith(("data:", "http://", "https://")):
                     continue
                 line = css_text.count("\n", 0, m.start()) + 1
-                problem = check_site_url(url, css_path, domains)
+                problem = check_site_url(url, css_path, domains, html_handling=html_handling)
                 if problem:
                     errors.append(f"{rel}:{line}: css url(\"{url}\") {problem}")
 
@@ -467,12 +625,12 @@ def check_published(domains, errors):
                 tag = elem.tag.rsplit("}", 1)[-1]
                 if tag in ("id", "uri") and elem.text and elem.text.strip().startswith(("http://", "https://")):
                     url = elem.text.strip()
-                    problem = check_site_url(url, feed, domains)
+                    problem = check_site_url(url, feed, domains, html_handling=html_handling)
                     if problem:
                         errors.append(f"feed.xml: {url} {problem}")
                 if tag == "link" and elem.attrib.get("href", "").startswith(("http://", "https://")):
                     url = elem.attrib["href"]
-                    problem = check_site_url(url, feed, domains)
+                    problem = check_site_url(url, feed, domains, html_handling=html_handling)
                     if problem:
                         errors.append(f"feed.xml: {url} {problem}")
 
@@ -480,7 +638,7 @@ def check_published(domains, errors):
     if os.path.isfile(llms):
         with open(llms, encoding="utf-8") as f:
             for url in re.findall(r"https?://[^\s)>\]]+", f.read()):
-                problem = check_site_url(url.rstrip(".,;"), llms, domains)
+                problem = check_site_url(url.rstrip(".,;"), llms, domains, html_handling=html_handling)
                 if problem:
                     errors.append(f"llms.txt: {url} {problem}")
 
@@ -533,15 +691,21 @@ def main():
             os.path.join(REPO_ROOT, rel) for rel in published_files() if rel.endswith(".html")
         ]
 
-    domains = read_cname_domains()
     errors, warnings, external_links = [], [], []
+    wrangler_cfg = read_wrangler_config(errors)
+    domains = read_site_domains(wrangler_cfg)
+    html_handling = (
+        wrangler_cfg.get("assets", {}).get("html_handling")
+        if isinstance(wrangler_cfg.get("assets"), dict)
+        else None
+    )
 
     for path in targets:
         if not os.path.isfile(path):
             errors.append(f"{path}: not found")
             continue
-        check_file(path, domains, external_links, errors)
-    check_published(domains, errors)
+        check_file(path, domains, external_links, errors, html_handling=html_handling)
+    check_published(domains, wrangler_cfg, errors)
     if network:
         check_externals(external_links, warnings)
 

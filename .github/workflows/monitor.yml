@@ -1,9 +1,8 @@
 name: Monitor
 
 # Weekly read-only health check for deanbrickland.com (no tracking, no secrets).
-# Verifies live availability, custom 404, Cloudflare security headers, and both
-# the Cloudflare edge cert and GitHub Pages origin cert (checked directly by IP
-# so a stalled renewal behind Cloudflare alerts two weeks before expiry).
+# Verifies live availability, www -> apex redirect, custom 404, security
+# headers, and the Cloudflare edge TLS certificate (>14 days remaining).
 # Note: GitHub Actions only runs scheduled workflows from the default branch
 # (main) and pauses schedules automatically after 60 days with no repo activity.
 on:
@@ -18,7 +17,7 @@ jobs:
   monitor:
     runs-on: ubuntu-latest
     steps:
-      - name: Check live HTTP status, 404, and security headers
+      - name: Check live HTTP status, www redirect, 404, and security headers
         run: |
           set -euo pipefail
 
@@ -39,13 +38,18 @@ jobs:
             fi
           done
 
+          www_headers=$(curl -sSI --max-time 15 https://www.deanbrickland.com/)
+          echo "$www_headers"
+          echo "$www_headers" | grep -qiE "^HTTP/[0-9.]+ 301"
+          echo "$www_headers" | grep -qiE "^location: https://deanbrickland\.com/"
+
           not_found=$(curl -sS --max-time 15 -o /dev/null -w "%{http_code}" https://deanbrickland.com/health-check-missing-page)
           if [ "$not_found" != "404" ]; then
             echo "::error::Expected 404 for missing path, got $not_found"
             exit 1
           fi
 
-      - name: Check edge and GitHub Pages origin TLS certificates (>14 days remaining)
+      - name: Check Cloudflare edge TLS certificate (>14 days remaining)
         run: |
           set -euo pipefail
           MIN_SECONDS=$((14 * 86400))
@@ -69,4 +73,3 @@ jobs:
           }
 
           check_cert "Cloudflare edge" "deanbrickland.com:443"
-          check_cert "GitHub Pages origin" "185.199.108.153:443"
